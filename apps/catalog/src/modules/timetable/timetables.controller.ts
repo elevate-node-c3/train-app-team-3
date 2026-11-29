@@ -1,5 +1,6 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import type {
   DeleteResponse,
   EmptyRequest,
@@ -25,9 +26,11 @@ export class TimetablesController {
   @GrpcMethod('CatalogService', 'CreateTimetable')
   async createTimetable(
     data: CreateTimetableRequest,
+    metadata: Metadata,
   ): Promise<TimetableResponse> {
     requireGrpcFields(
       data,
+      metadata,
       'departureTime',
       'effectiveFrom',
       'effectiveTo',
@@ -41,15 +44,21 @@ export class TimetablesController {
   }
 
   @GrpcMethod('CatalogService', 'GetTimetables')
-  async getTimetables(_data: EmptyRequest): Promise<TimetableListResponse> {
+  async getTimetables(
+    _data: EmptyRequest,
+    metadata: Metadata,
+  ): Promise<TimetableListResponse> {
     return toCatalogGrpcMessage({
       items: await this.timetablesService.findAll(),
     });
   }
 
   @GrpcMethod('CatalogService', 'GetTimetable')
-  async getTimetable(data: IdRequest): Promise<TimetableResponse> {
-    requireGrpcFields(data, 'id');
+  async getTimetable(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<TimetableResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(
       await this.timetablesService.findOne(data.id),
     );
@@ -58,8 +67,9 @@ export class TimetablesController {
   @GrpcMethod('CatalogService', 'UpdateTimetable')
   async updateTimetable(
     data: UpdateTimetableRequest,
+    metadata: Metadata,
   ): Promise<TimetableResponse> {
-    requireGrpcFields(data, 'id');
+    requireGrpcFields(data, metadata, 'id');
     const { id, ...dto } = data;
     return toCatalogGrpcMessage(
       await this.timetablesService.update(
@@ -70,8 +80,11 @@ export class TimetablesController {
   }
 
   @GrpcMethod('CatalogService', 'DeleteTimetable')
-  async deleteTimetable(data: IdRequest): Promise<DeleteResponse> {
-    requireGrpcFields(data, 'id');
+  async deleteTimetable(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<DeleteResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(
       await this.timetablesService.remove(data.id),
     );
@@ -80,8 +93,9 @@ export class TimetablesController {
   @GrpcMethod('CatalogService', 'PublishTimetable')
   async publishTimetable(
     data: PublishTimetableRequest,
+    metadata: Metadata,
   ): Promise<OperationResponse> {
-    requireGrpcFields(data, 'timetableId');
+    requireGrpcFields(data, metadata, 'timetableId');
     await this.timetablesService.publish(data.timetableId);
     return { success: true };
   }

@@ -22,6 +22,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { GatewayUser } from "../../common/guards/gateway-auth.guard";
 import { Throttle } from "@nestjs/throttler";
 import { IdentityGrpcService } from "../../clients/identity/identity-grpc.interface";
+import { withCorrelationMetadata } from "../../common/observability/correlation-metadata";
 
 @Controller("auth")
 export class AuthController implements OnModuleInit {
@@ -34,7 +35,9 @@ export class AuthController implements OnModuleInit {
 
   onModuleInit() {
     this.identityService =
-      this.client.getService<IdentityGrpcService>("IdentityService");
+      withCorrelationMetadata(
+        this.client.getService<IdentityGrpcService>("IdentityService"),
+      );
   }
 
   @Post("register")

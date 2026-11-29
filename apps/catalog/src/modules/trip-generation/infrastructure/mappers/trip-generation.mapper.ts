@@ -6,6 +6,7 @@ import { FareRow } from '../../domain/policies/publishing-rules';
 import { TimetableOrmEntity } from '../../../timetable/infrastructure/entities/timetable.typeorm.entity';
 import { TimeTableStopOrmEntity } from '../../../timetableStops/infrastructure/entities/timetable-stop.typeorm.entity';
 import { CoachOrmEntity } from '../../../coach/infrastructure/entities/coach.typeorm.entity';
+import { CorrelationContext } from 'libs/observability/src/correlation-context';
 
 export class TripGenerationMapper {
   static toTimetable(entity: TimetableOrmEntity): GenerationTimetable {
@@ -40,11 +41,11 @@ export class TripGenerationMapper {
       coaches: coaches.map((coach) => ({
         id: coach.id,
         coachNumber: coach.coachNumber,
-        classOfTrain: coach.classOfTrain
+        coachClass: coach.coachClass
           ? {
-              id: coach.classOfTrain.id,
-              nameAr: coach.classOfTrain.name_ar,
-              nameEn: coach.classOfTrain.name_en,
+              id: coach.coachClass.id,
+              nameAr: coach.coachClass.name_ar,
+              nameEn: coach.coachClass.name_en,
             }
           : null,
         coachLayout: coach.coachLayout
@@ -66,9 +67,11 @@ export class TripGenerationMapper {
 
   static toPublishedEvent(command: CreateGeneratedTrip, tripId: string): TripPublishedEvent {
     const type = command.timetable.train.type;
+    const eventId = randomUUID();
     return {
       version: 1,
-      eventId: randomUUID(),
+      eventId,
+      correlationId: CorrelationContext.getCurrentCorrelationId() ?? eventId,
       eventType: 'trip-published',
       occurredAt: new Date().toISOString(),
       tripId,
@@ -92,9 +95,9 @@ export class TripGenerationMapper {
         coachId: coach.id,
         coachNumber: coach.coachNumber,
         class: {
-          id: coach.classOfTrain!.id,
-          nameAr: coach.classOfTrain!.nameAr,
-          nameEn: coach.classOfTrain!.nameEn,
+          id: coach.coachClass!.id,
+          nameAr: coach.coachClass!.nameAr,
+          nameEn: coach.coachClass!.nameEn,
         },
         layoutId: coach.coachLayout!.id,
         seats: [...coach.coachLayout!.seats]

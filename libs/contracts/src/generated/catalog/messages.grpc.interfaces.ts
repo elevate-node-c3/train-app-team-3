@@ -40,6 +40,10 @@ export interface SearchTripsRequest {
   maximumFarePiastres?: number | undefined;
   trainType?: string | undefined;
   sort?: TripSort | undefined;
+  language?: string | undefined;
+  returnDate?: string | undefined;
+  travellerId?: string | undefined;
+  trainTypes?: string[] | undefined;
 }
 
 export interface TripResult {
@@ -60,10 +64,26 @@ export interface TripResult {
   availableSeats?: number | undefined;
   farePiastres?: number | undefined;
   soldOut?: boolean | undefined;
+  seatClassName?: string | undefined;
+  currencyCode?: string | undefined;
+}
+
+export interface TrainTypeOption {
+  id?: string | undefined;
+  name?: string | undefined;
+}
+
+export interface FilterOptions {
+  trainTypes?: TrainTypeOption[] | undefined;
+  minimumFarePiastres?: number | undefined;
+  maximumFarePiastres?: number | undefined;
 }
 
 export interface SearchTripsResponse {
   trips?: TripResult[] | undefined;
+  dateStrip?: string[] | undefined;
+  emptyReason?: string | undefined;
+  filterOptions?: FilterOptions | undefined;
 }
 
 export interface GetTripStopsRequest {
@@ -270,25 +290,25 @@ export interface TrainTypeListResponse {
   items?: TrainTypeResponse[] | undefined;
 }
 
-export interface CreateTrainClassRequest {
+export interface CreateCoachClassRequest {
   nameAr?: string | undefined;
   nameEn?: string | undefined;
 }
 
-export interface UpdateTrainClassRequest {
+export interface UpdateCoachClassRequest {
   id?: string | undefined;
   nameAr?: string | undefined;
   nameEn?: string | undefined;
 }
 
-export interface TrainClassResponse {
+export interface CoachClassResponse {
   id?: string | undefined;
   nameAr?: string | undefined;
   nameEn?: string | undefined;
 }
 
-export interface TrainClassListResponse {
-  items?: TrainClassResponse[] | undefined;
+export interface CoachClassListResponse {
+  items?: CoachClassResponse[] | undefined;
 }
 
 export interface CreateTrainRequest {
@@ -345,7 +365,7 @@ export interface CoachLayoutListResponse {
 export interface CreateCoachRequest {
   coachNumber?: number | undefined;
   trainId?: string | undefined;
-  classOfTrainId?: string | undefined;
+  coachClassId?: string | undefined;
   coachLayoutId?: string | undefined;
 }
 
@@ -353,7 +373,7 @@ export interface UpdateCoachRequest {
   id?: string | undefined;
   coachNumber?: number | undefined;
   trainId?: string | undefined;
-  classOfTrainId?: string | undefined;
+  coachClassId?: string | undefined;
   coachLayoutId?: string | undefined;
 }
 
@@ -362,7 +382,7 @@ export interface TrainRef {
   number?: number | undefined;
 }
 
-export interface TrainClassRef {
+export interface CoachClassRef {
   id?: string | undefined;
   nameAr?: string | undefined;
   nameEn?: string | undefined;
@@ -378,7 +398,7 @@ export interface CoachResponse {
   id?: string | undefined;
   coachNumber?: number | undefined;
   train?: TrainRef | undefined;
-  classOfTrain?: TrainClassRef | undefined;
+  coachClass?: CoachClassRef | undefined;
   coachLayout?: CoachLayoutRef | undefined;
 }
 
@@ -451,6 +471,8 @@ export interface TimetableStopResponse {
   stopOrder?: number | undefined;
   timetable?: TimetableRef | undefined;
   station?: StationRef | undefined;
+  createdAt?: string | undefined;
+  updatedAt?: string | undefined;
 }
 
 export interface TimetableStopListResponse {

@@ -7,6 +7,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import type { GatewayUser } from './gateway-auth.guard';
 import { I18nContext, I18nService } from 'nestjs-i18n';
+import { GatewayLogger } from '../observability/gateway-logger.service';
 
 export const REQUIRED_ROLES_KEY = 'gateway:required-roles';
 
@@ -15,6 +16,7 @@ export class RolesGuard implements CanActivate {
     constructor(
         private readonly reflector: Reflector,
         private readonly i18n: I18nService,
+        private readonly logger: GatewayLogger,
     ) {}
 
     canActivate(context: ExecutionContext): boolean {
@@ -29,6 +31,9 @@ export class RolesGuard implements CanActivate {
 
         const user = context.switchToHttp().getRequest<{ user?: GatewayUser }>().user;
         if (!user?.roles?.some((role) => requiredRoles.includes(role))) {
+            this.logger.warn('authorization.rejected', 'RolesGuard', {
+                reason: 'required_role_missing',
+            });
             const language = I18nContext.current()?.lang ?? 'ar';
             throw new ForbiddenException(
                 this.i18n.translate('auth.notAuthorized', { lang: language }),

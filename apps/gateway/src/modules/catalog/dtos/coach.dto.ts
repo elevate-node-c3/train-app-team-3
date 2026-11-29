@@ -9,7 +9,7 @@ export class CreateCoachDto {
   train_id!: string;
 
   @IsUUID()
-  class_of_train_id!: string;
+  coach_class_id!: string;
 
   @IsUUID()
   coach_layout_id!: string;
@@ -27,7 +27,7 @@ export class UpdateCoachDto {
 
   @IsOptional()
   @IsUUID()
-  class_of_train_id?: string;
+  coach_class_id?: string;
 
   @IsOptional()
   @IsUUID()

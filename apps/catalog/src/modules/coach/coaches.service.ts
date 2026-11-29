@@ -22,7 +22,7 @@ export class CoachesService {
         randomUUID(),
         dto.coachNumber,
         { id: dto.trainId },
-        { id: dto.classOfTrainId },
+        { id: dto.coachClassId },
         { id: dto.coachLayoutId },
         now,
         now,
@@ -48,7 +48,7 @@ export class CoachesService {
     const coach = await this.findOne(id);
     coach.coachNumber = dto.coachNumber ?? coach.coachNumber;
     if (dto.trainId) coach.train = { id: dto.trainId };
-    if (dto.classOfTrainId) coach.classOfTrain = { id: dto.classOfTrainId };
+    if (dto.coachClassId) coach.coachClass = { id: dto.coachClassId };
     if (dto.coachLayoutId) coach.coachLayout = { id: dto.coachLayoutId };
 
     const updatedCoach = await this.coachesRepository.update(coach);

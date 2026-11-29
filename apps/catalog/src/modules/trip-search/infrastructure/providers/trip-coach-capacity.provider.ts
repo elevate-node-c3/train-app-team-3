@@ -24,7 +24,7 @@ export class TripCoachCapacityProvider
       .createQueryBuilder('tripCoach')
       .innerJoin('tripCoach.datedTrip', 'trip')
       .innerJoin('tripCoach.coach', 'coach')
-      .innerJoin('coach.classOfTrain', 'seatClass')
+      .innerJoin('coach.coachClass', 'seatClass')
       .leftJoin('coach.coachLayout', 'layout')
       .leftJoin('layout.seats', 'seat')
       .select('trip.id', 'tripId')

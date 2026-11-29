@@ -1,6 +1,7 @@
 
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import type {
   CreateTimetableStopRequest,
   DeleteResponse,
@@ -17,6 +18,7 @@ import {
 import { requireGrpcFields } from '../../grpc/require-grpc-fields';
 import { TimetableStopsService } from './timetable-stops.service';
 import { TimetableStop } from './domain/entities/timetable-stop.entity';
+import { serializeTimestamp } from '../../grpc/serialize-timestamp';
 
 @Controller()
 export class TimetableStopsController {
@@ -32,14 +34,17 @@ export class TimetableStopsController {
       stopOrder: stop.stopOrder,
       timetable: { id: stop.timeTable.id },
       station: { id: stop.station.id },
+      createdAt: serializeTimestamp(stop.createdAt),
+      updatedAt: serializeTimestamp(stop.updatedAt),
     };
   }
 
   @GrpcMethod('CatalogService', 'CreateTimetableStop')
   async createTimetableStop(
     data: CreateTimetableStopRequest,
+    metadata: Metadata,
   ): Promise<TimetableStopResponse> {
-    requireGrpcFields(data, 'stopOrder', 'timetableId', 'stationId');
+    requireGrpcFields(data, metadata, 'stopOrder', 'timetableId', 'stationId');
     return this.toResponse(
       await this.timetableStopsService.create(toCatalogApplicationData(data)),
     );
@@ -48,6 +53,7 @@ export class TimetableStopsController {
   @GrpcMethod('CatalogService', 'GetTimetableStops')
   async getTimetableStops(
     _data: EmptyRequest,
+    metadata: Metadata,
   ): Promise<TimetableStopListResponse> {
     const stops = await this.timetableStopsService.findAll();
     return {
@@ -56,16 +62,20 @@ export class TimetableStopsController {
   }
 
   @GrpcMethod('CatalogService', 'GetTimetableStop')
-  async getTimetableStop(data: IdRequest): Promise<TimetableStopResponse> {
-    requireGrpcFields(data, 'id');
+  async getTimetableStop(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<TimetableStopResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return this.toResponse(await this.timetableStopsService.findOne(data.id));
   }
 
   @GrpcMethod('CatalogService', 'UpdateTimetableStop')
   async updateTimetableStop(
     data: UpdateTimetableStopRequest,
+    metadata: Metadata,
   ): Promise<TimetableStopResponse> {
-    requireGrpcFields(data, 'id');
+    requireGrpcFields(data, metadata, 'id');
     const { id, ...dto } = data;
     return this.toResponse(
       await this.timetableStopsService.update(
@@ -76,8 +86,11 @@ export class TimetableStopsController {
   }
 
   @GrpcMethod('CatalogService', 'DeleteTimetableStop')
-  async deleteTimetableStop(data: IdRequest): Promise<DeleteResponse> {
-    requireGrpcFields(data, 'id');
+  async deleteTimetableStop(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<DeleteResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(
       await this.timetableStopsService.remove(data.id),
     );

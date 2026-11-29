@@ -1,6 +1,7 @@
 
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import type {
   CreateGovernorateRequest,
   EmptyRequest,
@@ -16,6 +17,7 @@ import {
 import { requireGrpcFields } from '../../grpc/require-grpc-fields';
 import { GovernoratesService } from './governorates.service';
 import { Governorate } from './domain/entities/governorate.entity';
+import { serializeTimestamp } from '../../grpc/serialize-timestamp';
 
 @Controller()
 export class GovernoratesController {
@@ -26,16 +28,17 @@ export class GovernoratesController {
       id: governorate.id,
       name_ar: governorate.name_ar,
       name_en: governorate.name_en,
-      createdAt: governorate.createdAt.toISOString(),
-      updatedAt: governorate.updatedAt.toISOString(),
+      created_at: serializeTimestamp(governorate.createdAt),
+      updated_at: serializeTimestamp(governorate.updatedAt),
     };
   }
 
   @GrpcMethod('CatalogService', 'CreateGovernorate')
   async createGovernorate(
     data: CreateGovernorateRequest,
+    metadata: Metadata,
   ): Promise<GovernorateResponse> {
-    requireGrpcFields(data, 'nameAr', 'nameEn');
+    requireGrpcFields(data, metadata, 'nameAr', 'nameEn');
     const governorate = await this.governoratesService.create(
       toCatalogApplicationData(data),
     );
@@ -45,6 +48,7 @@ export class GovernoratesController {
   @GrpcMethod('CatalogService', 'GetGovernorates')
   async getGovernorates(
     _data: EmptyRequest,
+    metadata: Metadata,
   ): Promise<GovernorateListResponse> {
     const governorates = await this.governoratesService.findAll();
     return toCatalogGrpcMessage({
@@ -57,8 +61,9 @@ export class GovernoratesController {
   @GrpcMethod('CatalogService', 'GetGovernorateById')
   async getGovernorateById(
     data: GetGovernorateByIdRequest,
+    metadata: Metadata,
   ): Promise<GovernorateResponse> {
-    requireGrpcFields(data, 'id');
+    requireGrpcFields(data, metadata, 'id');
     const governorate = await this.governoratesService.findById(data.id);
     return toCatalogGrpcMessage(this.toResponse(governorate));
   }
@@ -66,8 +71,9 @@ export class GovernoratesController {
   @GrpcMethod('CatalogService', 'UpdateGovernorate')
   async updateGovernorate(
     data: UpdateGovernorateRequest,
+    metadata: Metadata,
   ): Promise<GovernorateResponse> {
-    requireGrpcFields(data, 'id');
+    requireGrpcFields(data, metadata, 'id');
     const { id, ...update } = data;
     const governorate = await this.governoratesService.update(
       id,

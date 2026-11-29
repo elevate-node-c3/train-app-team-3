@@ -3,6 +3,7 @@ import { MicroserviceOptions, Transport } from "@nestjs/microservices";
 import { ConfigService } from "@nestjs/config";
 import { join } from "path";
 import { AppModule } from "./app.module";
+import { CorrelationRpcInterceptor } from "libs/observability/src/correlation-rpc.interceptor";
 
 async function bootstrap() {
   const appContext = await NestFactory.createApplicationContext(AppModule);
@@ -26,6 +27,7 @@ async function bootstrap() {
     },
   );
 
+  app.useGlobalInterceptors(new CorrelationRpcInterceptor("identity"));
   await app.listen();
   console.log(`Identity gRPC service is running on port: ${port}`);
 }

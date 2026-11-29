@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { Request } from 'express';
+import { GatewayLogger } from '../observability/gateway-logger.service';
 
 interface VerifiedSearchUser {
   sub: string;
@@ -27,6 +28,7 @@ export class VerifiedSearchGuard implements CanActivate {
   constructor(
     private readonly jwtService: JwtService,
     configService: ConfigService,
+    private readonly logger: GatewayLogger,
   ) {
     this.accessSecret = configService.getOrThrow<string>('JWT_ACCESS_SECRET');
   }
@@ -35,6 +37,9 @@ export class VerifiedSearchGuard implements CanActivate {
     const request = context.switchToHttp().getRequest<VerifiedSearchRequest>();
     const [scheme, token] = request.headers.authorization?.split(' ') ?? [];
     if (scheme?.toLowerCase() !== 'bearer' || !token) {
+      this.logger.warn('verified_search.rejected', 'VerifiedSearchGuard', {
+        reason: 'bearer_token_missing',
+      });
       throw new UnauthorizedException('A bearer access token is required.');
     }
 
@@ -45,6 +50,9 @@ export class VerifiedSearchGuard implements CanActivate {
         algorithms: ['HS256'],
       });
     } catch {
+      this.logger.warn('verified_search.rejected', 'VerifiedSearchGuard', {
+        reason: 'token_invalid_or_expired',
+      });
       throw new UnauthorizedException('The access token is invalid or expired.');
     }
 
@@ -55,15 +63,22 @@ export class VerifiedSearchGuard implements CanActivate {
       typeof user.sid !== 'string' ||
       typeof user.level !== 'string'
     ) {
+      this.logger.warn('verified_search.rejected', 'VerifiedSearchGuard', {
+        reason: 'token_claims_invalid',
+      });
       throw new UnauthorizedException('The access token is invalid.');
     }
     if (user.level !== 'verified') {
+      this.logger.warn('verified_search.rejected', 'VerifiedSearchGuard', {
+        reason: 'account_not_verified',
+      });
       throw new ForbiddenException(
         'A verified traveller account is required to search.',
       );
     }
 
     request.user = user;
+    this.logger.info('verified_search.accepted', 'VerifiedSearchGuard');
     return true;
   }
 }

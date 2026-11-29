@@ -5,7 +5,7 @@ import { DatedTrip as DatedTripOrmEntity } from '../../../datedTrip/infrastructu
 import { DatedTripStop } from '../../../dated-trip-stop/infrastructure/entities/dated-trip-stop.typeorm.entity';
 import { Fare } from '../../../fare/infrastructure/entities/fare.typeorm.entity';
 import { StationOrmEntity } from '../../../stations/infrastructure/entities/stations.typeorm.entity';
-import { ClassesOfTrainsOrmEntity } from '../../../trainClass/infrastructure/entities/train-class.typeorm.entity';
+import { CoachClassOrmEntity } from '../../../coachClass/infrastructure/entities/coach-class.typeorm.entity';
 import { TrainOrmEntity } from '../../../train/infrastructure/entities/train.typeorm.entity';
 import { cairoDateOf } from '../../../trip-generation/domain/policies/cairo-time';
 import {
@@ -35,7 +35,7 @@ export class TypeOrmTripSearchRepository implements TripSearchRepositoryPort {
 
   async findSeatClass(id: string): Promise<TripSearchClass | null> {
     const seatClass = await this.dataSource
-      .getRepository(ClassesOfTrainsOrmEntity)
+      .getRepository(CoachClassOrmEntity)
       .findOne({
         where: { id },
         select: { id: true, name_ar: true, name_en: true },
@@ -183,7 +183,7 @@ export class TypeOrmTripSearchRepository implements TripSearchRepositoryPort {
       .getRepository(Fare)
       .createQueryBuilder('fare')
       .innerJoinAndSelect('fare.train', 'fareTrain')
-      .innerJoin('fare.trainClass', 'fareClass')
+      .innerJoin('fare.coachClass', 'fareClass')
       .innerJoin('fare.originStation', 'fareOrigin')
       .innerJoin('fare.destinationStation', 'fareDestination')
       .where('fareTrain.id IN (:...trainIds)', { trainIds })

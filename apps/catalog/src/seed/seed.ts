@@ -6,7 +6,7 @@ import { GovernorateOrmEntity } from '../modules/governorates/infrastructure/ent
 import { CityOrmEntity } from '../modules/cities/infrastructure/entities/city.typeorm.entity';
 import { StationOrmEntity } from '../modules/stations/infrastructure/entities/stations.typeorm.entity';
 import { TypeOfTrainOrmEntity } from '../modules/trainType/infrastructure/entities/train-type.typeorm.entity';
-import { ClassesOfTrainsOrmEntity } from '../modules/trainClass/infrastructure/entities/train-class.typeorm.entity';
+import { CoachClassOrmEntity } from '../modules/coachClass/infrastructure/entities/coach-class.typeorm.entity';
 import { TrainOrmEntity } from '../modules/train/infrastructure/entities/train.typeorm.entity';
 import { SeatSide } from '../modules/coachLayout/domain/entities/layout-seat.entity';
 import { CoachLayoutService } from '../modules/coachLayout/coach-layouts.service';
@@ -177,7 +177,7 @@ async function seed() {
   const cityRepo = dataSource.getRepository(CityOrmEntity);
   const stationRepo = dataSource.getRepository(StationOrmEntity);
   const typeRepo = dataSource.getRepository(TypeOfTrainOrmEntity);
-  const classRepo = dataSource.getRepository(ClassesOfTrainsOrmEntity);
+  const classRepo = dataSource.getRepository(CoachClassOrmEntity);
   const trainRepo = dataSource.getRepository(TrainOrmEntity);
 
   const governorateIds: Record<string, string> = {};
@@ -257,7 +257,7 @@ async function seed() {
       await coaches.create({
         coachNumber: i + 1,
         trainId: train.id,
-        classOfTrainId: classIds[def.coaches[i]],
+        coachClassId: classIds[def.coaches[i]],
         coachLayoutId: layoutIds[def.coaches[i]],
       });
     }
@@ -270,7 +270,7 @@ async function seed() {
           const km = Math.abs(STATIONS[def.stops[j][0]][3] - STATIONS[def.stops[i][0]][3]);
           await fares.create({
             trainId: train.id,
-            trainClassId: classIds[classKey],
+            coachClassId: classIds[classKey],
             originStationId: stationIds[def.stops[i][0]],
             destinationStationId: stationIds[def.stops[j][0]],
             priceInPiasters: Math.max(1000, Math.round(km * rate)),

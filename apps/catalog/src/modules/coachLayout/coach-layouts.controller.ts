@@ -3,6 +3,7 @@ import {
   Param, Patch, Post, ParseUUIDPipe
 } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import type {
   CoachLayoutListResponse,
   CoachLayoutResponse,
@@ -28,8 +29,9 @@ export class CoachLayoutController {
   @GrpcMethod('CatalogService', 'CreateCoachLayout')
   async createCoachLayout(
     data: CreateCoachLayoutRequest,
+    metadata: Metadata,
   ): Promise<CoachLayoutResponse> {
-    requireGrpcFields(data, 'nameAr', 'nameEn', 'description');
+    requireGrpcFields(data, metadata, 'nameAr', 'nameEn', 'description');
     return toCatalogGrpcMessage(
       await this.service.create({
         ...toCatalogApplicationData(data),
@@ -41,21 +43,26 @@ export class CoachLayoutController {
   @GrpcMethod('CatalogService', 'GetCoachLayouts')
   async getCoachLayouts(
     _data: EmptyRequest,
+    metadata: Metadata,
   ): Promise<CoachLayoutListResponse> {
     return toCatalogGrpcMessage({ items: await this.service.findAll() });
   }
 
   @GrpcMethod('CatalogService', 'GetCoachLayout')
-  async getCoachLayout(data: IdRequest): Promise<CoachLayoutResponse> {
-    requireGrpcFields(data, 'id');
+  async getCoachLayout(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<CoachLayoutResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(await this.service.findOne(data.id));
   }
 
   @GrpcMethod('CatalogService', 'UpdateCoachLayout')
   async updateCoachLayout(
     data: UpdateCoachLayoutRequest,
+    metadata: Metadata,
   ): Promise<CoachLayoutResponse> {
-    requireGrpcFields(data, 'id');
+    requireGrpcFields(data, metadata, 'id');
     const { id, ...dto } = data;
     return toCatalogGrpcMessage(
       await this.service.update(id, toCatalogApplicationData(dto)),
@@ -63,8 +70,11 @@ export class CoachLayoutController {
   }
 
   @GrpcMethod('CatalogService', 'DeleteCoachLayout')
-  async deleteCoachLayout(data: IdRequest): Promise<DeleteResponse> {
-    requireGrpcFields(data, 'id');
+  async deleteCoachLayout(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<DeleteResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(await this.service.remove(data.id));
   }
 

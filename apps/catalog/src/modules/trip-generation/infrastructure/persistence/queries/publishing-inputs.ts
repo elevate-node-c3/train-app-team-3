@@ -18,14 +18,14 @@ export async function loadCurrentFares(
 ): Promise<FareRow[]> {
   const rows = await manager.find(Fare, {
     where: { train: { id: trainId }, effectiveFrom: LessThanOrEqual(at) },
-    relations: { trainClass: true, originStation: true, destinationStation: true },
+    relations: { coachClass: true, originStation: true, destinationStation: true },
     order: { effectiveFrom: 'ASC' },
   });
 
   const current = new Map<string, FareRow>();
   for (const row of rows) {
-    current.set(`${row.trainClass.id}|${row.originStation.id}|${row.destinationStation.id}`, {
-      classId: row.trainClass.id,
+    current.set(`${row.coachClass.id}|${row.originStation.id}|${row.destinationStation.id}`, {
+      classId: row.coachClass.id,
       originStationId: row.originStation.id,
       destinationStationId: row.destinationStation.id,
       price: row.priceInPiasters,
@@ -50,7 +50,7 @@ export async function loadPublishingInputs(
 
   const coaches = await manager.find(CoachOrmEntity, {
     where: { train: { id: timetable.train.id } },
-    relations: { classOfTrain: true, coachLayout: { seats: true } },
+    relations: { coachClass: true, coachLayout: { seats: true } },
     order: { coachNumber: 'ASC' },
   });
 

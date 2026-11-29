@@ -8,7 +8,7 @@ export class Coach {
     public readonly id: string,
     public coachNumber: number,
     public train: CoachRelation,
-    public classOfTrain: CoachRelation,
+    public coachClass: CoachRelation,
     public coachLayout: CoachRelation,
     public readonly createdAt: Date,
     public updatedAt: Date,

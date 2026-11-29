@@ -2,14 +2,19 @@ import { status } from "@grpc/grpc-js";
 import { Injectable } from "@nestjs/common";
 import { RpcException } from "@nestjs/microservices";
 import { validateSync } from "class-validator";
+import { I18nService } from "nestjs-i18n";
 import { CompleteProfileDto } from "../../users/applicatoin/dtos/complete-profile.dto";
 import { UsersService } from "../../users/users.service";
+import { AuthLanguage } from "../../../i18n/grpc-language";
 
 @Injectable()
 export class CompleteProfileUseCase {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly i18n: I18nService,
+  ) {}
 
-  async execute(dto: CompleteProfileDto) {
+  async execute(dto: CompleteProfileDto, language: AuthLanguage = "ar") {
     const validationErrors = validateSync(
       Object.assign(new CompleteProfileDto(), dto),
       { whitelist: true, forbidNonWhitelisted: true },
@@ -17,7 +22,9 @@ export class CompleteProfileUseCase {
     if (validationErrors.length > 0) {
       throw new RpcException({
         code: status.INVALID_ARGUMENT,
-        message: "Invalid profile data",
+        message: this.i18n.translate("auth.invalidProfileData", {
+          lang: language,
+        }),
       });
     }
 
@@ -25,20 +32,26 @@ export class CompleteProfileUseCase {
     if (!user) {
       throw new RpcException({
         code: status.NOT_FOUND,
-        message: "User not found",
+        message: this.i18n.translate("auth.userNotFound", {
+          lang: language,
+        }),
       });
     }
 
     if (!user.isVerified) {
       throw new RpcException({
         code: status.PERMISSION_DENIED,
-        message: "User must be verified to complete profile",
+        message: this.i18n.translate("auth.userMustBeVerifiedToCompleteProfile", {
+          lang: language,
+        }),
       });
     }
     if (user.isProfileCompleted) {
       throw new RpcException({
         code: status.FAILED_PRECONDITION,
-        message: "User profile is already complete",
+        message: this.i18n.translate("auth.profileAlreadyComplete", {
+          lang: language,
+        }),
       });
     }
 
@@ -51,13 +64,17 @@ export class CompleteProfileUseCase {
     if (await this.usersService.isNationalIdUsed(nationalId, user.id)) {
       throw new RpcException({
         code: status.ALREADY_EXISTS,
-        message: "National ID is already in use",
+        message: this.i18n.translate("auth.nationalIdAlreadyInUse", {
+          lang: language,
+        }),
       });
     }
     if (await this.usersService.isPhoneUsed(phone, user.id)) {
       throw new RpcException({
         code: status.ALREADY_EXISTS,
-        message: "Phone number is already in use",
+        message: this.i18n.translate("auth.phoneAlreadyInUse", {
+          lang: language,
+        }),
       });
     }
 

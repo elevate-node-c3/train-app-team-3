@@ -4,6 +4,7 @@ import { MicroserviceOptions, RpcException, Transport } from '@nestjs/microservi
 import { status } from '@grpc/grpc-js';
 import { join } from 'path';
 import { AppModule } from './app.module';
+import { CorrelationRpcInterceptor } from 'libs/observability/src/correlation-rpc.interceptor';
 
 async function bootstrap() {
   const port = process.env.CATALOG_PORT ?? '50052';
@@ -17,6 +18,7 @@ async function bootstrap() {
     },
   });
 
+  app.useGlobalInterceptors(new CorrelationRpcInterceptor('catalog'));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

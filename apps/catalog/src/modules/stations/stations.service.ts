@@ -12,6 +12,8 @@ import {
   GroupedStations,
   StationRepository,
 } from './domain/repositories/station.repository';
+import { CatalogLanguage } from '../../grpc/grpc-language';
+import { normalizeSearchTerm } from './normalize-search-term';
 
 @Injectable()
 export class StationsService {
@@ -111,8 +113,8 @@ export class StationsService {
     return this.cities.findById(cityId);
   }
 
-  async findByName(name: string) {
-    const normalizedName = name.trim().toLowerCase();
+  async findByName(name: string, language: CatalogLanguage = 'en') {
+    const normalizedName = normalizeSearchTerm(name, language);
     const key = `station:search:${normalizedName}`;
 
     const cachedStations = await this.cache.get<Station[]>(key);

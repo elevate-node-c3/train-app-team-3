@@ -10,7 +10,7 @@ export class CreateCoachDto {
   trainId!: string;
 
   @IsUUID()
-  classOfTrainId!: string;
+  coachClassId!: string;
 
   @IsUUID()
   coachLayoutId!: string;

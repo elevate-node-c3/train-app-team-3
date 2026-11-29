@@ -12,7 +12,7 @@ export class UpdateCoachDto {
 
   @IsOptional()
   @IsUUID()
-  classOfTrainId?: string;
+  coachClassId?: string;
 
   @IsOptional()
   @IsUUID()

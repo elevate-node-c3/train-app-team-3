@@ -44,8 +44,8 @@ export class AuthService {
     return { active: await this.logoutUseCase.isActive(input) };
   }
 
-  async forgotPassword(email: string, _language: AuthLanguage = "ar") {
-    return this.forgetPasswordUseCase.execute(email);
+  async forgotPassword(email: string, language: AuthLanguage = "ar") {
+    return this.forgetPasswordUseCase.execute(email, language);
   }
 
   async verifyOtp(
@@ -70,7 +70,7 @@ export class AuthService {
     return { success: true };
   }
 
-  async completeProfile(dto: CompleteProfileDto) {
-    return this.completeProfileUseCase.execute(dto);
+  async completeProfile(dto: CompleteProfileDto, language: AuthLanguage = "ar") {
+    return this.completeProfileUseCase.execute(dto, language);
   }
 }

@@ -7,6 +7,7 @@ import { RateLimitModule } from "./common/rate.limit/rate.limit.module";
 import { GatewayI18nModule } from "./i18n/i18n.module";
 import { PassengersModule } from "./modules/passengers/passengers.module";
 import { CatalogModule } from "./modules/catalog/catalog.module";
+import { GatewayObservabilityModule } from "./common/observability/gateway-observability.module";
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { CatalogModule } from "./modules/catalog/catalog.module";
       load: [configuration],
       validationSchema: configValidationSchema,
     }),
+    GatewayObservabilityModule,
     GatewayI18nModule,
     AuthModule,
     PassengersModule,

@@ -11,7 +11,7 @@ import {
 } from 'typeorm';
 import { TrainOrmEntity } from '../../../train/infrastructure/entities/train.typeorm.entity';
 import { StationOrmEntity } from '../../../stations/infrastructure/entities/stations.typeorm.entity';
-import { ClassesOfTrainsOrmEntity } from '../../../trainClass/infrastructure/entities/train-class.typeorm.entity';
+import { CoachClassOrmEntity } from '../../../coachClass/infrastructure/entities/coach-class.typeorm.entity';
 
 /**
  * One row per (train, class, origin, destination, effectiveFrom). A price change is a NEW row;
@@ -19,7 +19,7 @@ import { ClassesOfTrainsOrmEntity } from '../../../trainClass/infrastructure/ent
  */
 @Entity()
 @Index(
-  ['train', 'trainClass', 'originStation', 'destinationStation', 'effectiveFrom'],
+  ['train', 'coachClass', 'originStation', 'destinationStation', 'effectiveFrom'],
   { unique: true },
 )
 @Check('CHK_fare_price_positive', '"priceInPiasters" > 0')
@@ -38,9 +38,9 @@ export class Fare {
   @JoinColumn({ name: 'train_id' })
   train!: TrainOrmEntity;
 
-  @ManyToOne(() => ClassesOfTrainsOrmEntity, { nullable: false })
+  @ManyToOne(() => CoachClassOrmEntity, { nullable: false })
   @JoinColumn({ name: 'train_class_id' })
-  trainClass!: ClassesOfTrainsOrmEntity;
+  coachClass!: CoachClassOrmEntity;
 
   @ManyToOne(() => StationOrmEntity, { nullable: false })
   @JoinColumn({ name: 'origin_station_id' })

@@ -24,7 +24,7 @@ import type {
   CreateStationRequest,
   CreateTimetableRequest,
   CreateTimetableStopRequest,
-  CreateTrainClassRequest,
+  CreateCoachClassRequest,
   CreateTrainRequest,
   CreateTrainTypeRequest,
   DelayTripRequest,
@@ -55,8 +55,8 @@ import type {
   TimetableResponse,
   TimetableStopListResponse,
   TimetableStopResponse,
-  TrainClassListResponse,
-  TrainClassResponse,
+  CoachClassListResponse,
+  CoachClassResponse,
   TrainListResponse,
   TrainResponse,
   TrainTypeListResponse,
@@ -70,7 +70,7 @@ import type {
   UpdateStationStatusRequest,
   UpdateTimetableRequest,
   UpdateTimetableStopRequest,
-  UpdateTrainClassRequest,
+  UpdateCoachClassRequest,
   UpdateTrainRequest,
   UpdateTrainTypeRequest,
 } from "./messages.grpc.interfaces";
@@ -234,27 +234,27 @@ export interface CatalogServiceClient {
     metadata?: Metadata,
   ): Observable<DeleteResponse>;
 
-  createTrainClass(
-    request: CreateTrainClassRequest,
+  createCoachClass(
+    request: CreateCoachClassRequest,
     metadata?: Metadata,
-  ): Observable<TrainClassResponse>;
+  ): Observable<CoachClassResponse>;
 
-  getTrainClasses(
+  getCoachClasses(
     request: EmptyRequest,
     metadata?: Metadata,
-  ): Observable<TrainClassListResponse>;
+  ): Observable<CoachClassListResponse>;
 
-  getTrainClass(
+  getCoachClass(
     request: IdRequest,
     metadata?: Metadata,
-  ): Observable<TrainClassResponse>;
+  ): Observable<CoachClassResponse>;
 
-  updateTrainClass(
-    request: UpdateTrainClassRequest,
+  updateCoachClass(
+    request: UpdateCoachClassRequest,
     metadata?: Metadata,
-  ): Observable<TrainClassResponse>;
+  ): Observable<CoachClassResponse>;
 
-  deleteTrainClass(
+  deleteCoachClass(
     request: IdRequest,
     metadata?: Metadata,
   ): Observable<DeleteResponse>;
@@ -588,39 +588,39 @@ export interface CatalogServiceController {
     metadata?: Metadata,
   ): Promise<DeleteResponse> | Observable<DeleteResponse> | DeleteResponse;
 
-  createTrainClass(
-    request: CreateTrainClassRequest,
+  createCoachClass(
+    request: CreateCoachClassRequest,
     metadata?: Metadata,
   ):
-    | Promise<TrainClassResponse>
-    | Observable<TrainClassResponse>
-    | TrainClassResponse;
+    | Promise<CoachClassResponse>
+    | Observable<CoachClassResponse>
+    | CoachClassResponse;
 
-  getTrainClasses(
+  getCoachClasses(
     request: EmptyRequest,
     metadata?: Metadata,
   ):
-    | Promise<TrainClassListResponse>
-    | Observable<TrainClassListResponse>
-    | TrainClassListResponse;
+    | Promise<CoachClassListResponse>
+    | Observable<CoachClassListResponse>
+    | CoachClassListResponse;
 
-  getTrainClass(
+  getCoachClass(
     request: IdRequest,
     metadata?: Metadata,
   ):
-    | Promise<TrainClassResponse>
-    | Observable<TrainClassResponse>
-    | TrainClassResponse;
+    | Promise<CoachClassResponse>
+    | Observable<CoachClassResponse>
+    | CoachClassResponse;
 
-  updateTrainClass(
-    request: UpdateTrainClassRequest,
+  updateCoachClass(
+    request: UpdateCoachClassRequest,
     metadata?: Metadata,
   ):
-    | Promise<TrainClassResponse>
-    | Observable<TrainClassResponse>
-    | TrainClassResponse;
+    | Promise<CoachClassResponse>
+    | Observable<CoachClassResponse>
+    | CoachClassResponse;
 
-  deleteTrainClass(
+  deleteCoachClass(
     request: IdRequest,
     metadata?: Metadata,
   ): Promise<DeleteResponse> | Observable<DeleteResponse> | DeleteResponse;

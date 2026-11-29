@@ -6,7 +6,7 @@ import { FareRepository as FareRepositoryPort } from '../../domain/repositories/
 import { Fare as FareOrmEntity } from '../entities/fare.typeorm.entity';
 import { FareMapper } from '../mapper/fare.mapper';
 
-const RELATIONS = ['train', 'trainClass', 'originStation', 'destinationStation'];
+const RELATIONS = ['train', 'coachClass', 'originStation', 'destinationStation'];
 
 @Injectable()
 export class TypeOrmFareRepository implements FareRepositoryPort {
@@ -41,7 +41,7 @@ export class TypeOrmFareRepository implements FareRepositoryPort {
   /** The fare in force at `at` ("what did this pair cost at 10:42 yesterday"). */
   async findCurrent(
     trainId: string,
-    trainClassId: string,
+    coachClassId: string,
     originStationId: string,
     destinationStationId: string,
     at: Date = new Date(),
@@ -49,7 +49,7 @@ export class TypeOrmFareRepository implements FareRepositoryPort {
     const fare = await this.repository.findOne({
       where: {
         train: { id: trainId },
-        trainClass: { id: trainClassId },
+        coachClass: { id: coachClassId },
         originStation: { id: originStationId },
         destinationStation: { id: destinationStationId },
         effectiveFrom: LessThanOrEqual(at),

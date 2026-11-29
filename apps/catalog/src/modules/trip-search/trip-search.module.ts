@@ -3,7 +3,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { DatedTripStop } from '../dated-trip-stop/infrastructure/entities/dated-trip-stop.typeorm.entity';
 import { Fare } from '../fare/infrastructure/entities/fare.typeorm.entity';
 import { StationOrmEntity } from '../stations/infrastructure/entities/stations.typeorm.entity';
-import { ClassesOfTrainsOrmEntity } from '../trainClass/infrastructure/entities/train-class.typeorm.entity';
+import { CoachClassOrmEntity } from '../coachClass/infrastructure/entities/coach-class.typeorm.entity';
 import { TrainOrmEntity } from '../train/infrastructure/entities/train.typeorm.entity';
 import { TripCoach } from '../trip-coach/infrastructure/entities/trip-coach.typeorm.entity';
 import { CoachOrmEntity } from '../coach/infrastructure/entities/coach.typeorm.entity';
@@ -22,7 +22,7 @@ import { TripSearchService } from './trip-search.service';
       DatedTripStop,
       Fare,
       StationOrmEntity,
-      ClassesOfTrainsOrmEntity,
+      CoachClassOrmEntity,
       TrainOrmEntity,
       TripCoach,
       CoachOrmEntity,

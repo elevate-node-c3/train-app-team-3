@@ -352,25 +352,25 @@ export interface TrainTypeListResponse {
   items?: TrainTypeResponse[] | undefined;
 }
 
-export interface CreateTrainClassRequest {
+export interface CreateCoachClassRequest {
   nameAr?: string | undefined;
   nameEn?: string | undefined;
 }
 
-export interface UpdateTrainClassRequest {
+export interface UpdateCoachClassRequest {
   id?: string | undefined;
   nameAr?: string | undefined;
   nameEn?: string | undefined;
 }
 
-export interface TrainClassResponse {
+export interface CoachClassResponse {
   id?: string | undefined;
   nameAr?: string | undefined;
   nameEn?: string | undefined;
 }
 
-export interface TrainClassListResponse {
-  items?: TrainClassResponse[] | undefined;
+export interface CoachClassListResponse {
+  items?: CoachClassResponse[] | undefined;
 }
 
 export interface CreateTrainRequest {
@@ -427,7 +427,7 @@ export interface CoachLayoutListResponse {
 export interface CreateCoachRequest {
   coachNumber?: number | undefined;
   trainId?: string | undefined;
-  classOfTrainId?: string | undefined;
+  coachClassId?: string | undefined;
   coachLayoutId?: string | undefined;
 }
 
@@ -435,7 +435,7 @@ export interface UpdateCoachRequest {
   id?: string | undefined;
   coachNumber?: number | undefined;
   trainId?: string | undefined;
-  classOfTrainId?: string | undefined;
+  coachClassId?: string | undefined;
   coachLayoutId?: string | undefined;
 }
 
@@ -444,7 +444,7 @@ export interface TrainRef {
   number?: number | undefined;
 }
 
-export interface TrainClassRef {
+export interface CoachClassRef {
   id?: string | undefined;
   nameAr?: string | undefined;
   nameEn?: string | undefined;
@@ -460,7 +460,7 @@ export interface CoachResponse {
   id?: string | undefined;
   coachNumber?: number | undefined;
   train?: TrainRef | undefined;
-  classOfTrain?: TrainClassRef | undefined;
+  coachClass?: CoachClassRef | undefined;
   coachLayout?: CoachLayoutRef | undefined;
 }
 
@@ -533,6 +533,8 @@ export interface TimetableStopResponse {
   stopOrder?: number | undefined;
   timetable?: TimetableRef | undefined;
   station?: StationRef | undefined;
+  createdAt?: string | undefined;
+  updatedAt?: string | undefined;
 }
 
 export interface TimetableStopListResponse {
@@ -602,15 +604,15 @@ export interface CatalogServiceClient {
 
   deleteTrainType(request: IdRequest, metadata?: Metadata): Observable<DeleteResponse>;
 
-  createTrainClass(request: CreateTrainClassRequest, metadata?: Metadata): Observable<TrainClassResponse>;
+  createCoachClass(request: CreateCoachClassRequest, metadata?: Metadata): Observable<CoachClassResponse>;
 
-  getTrainClasses(request: EmptyRequest, metadata?: Metadata): Observable<TrainClassListResponse>;
+  getCoachClasses(request: EmptyRequest, metadata?: Metadata): Observable<CoachClassListResponse>;
 
-  getTrainClass(request: IdRequest, metadata?: Metadata): Observable<TrainClassResponse>;
+  getCoachClass(request: IdRequest, metadata?: Metadata): Observable<CoachClassResponse>;
 
-  updateTrainClass(request: UpdateTrainClassRequest, metadata?: Metadata): Observable<TrainClassResponse>;
+  updateCoachClass(request: UpdateCoachClassRequest, metadata?: Metadata): Observable<CoachClassResponse>;
 
-  deleteTrainClass(request: IdRequest, metadata?: Metadata): Observable<DeleteResponse>;
+  deleteCoachClass(request: IdRequest, metadata?: Metadata): Observable<DeleteResponse>;
 
   createTrain(request: CreateTrainRequest, metadata?: Metadata): Observable<TrainResponse>;
 
@@ -811,27 +813,27 @@ export interface CatalogServiceController {
     metadata?: Metadata,
   ): Promise<DeleteResponse> | Observable<DeleteResponse> | DeleteResponse;
 
-  createTrainClass(
-    request: CreateTrainClassRequest,
+  createCoachClass(
+    request: CreateCoachClassRequest,
     metadata?: Metadata,
-  ): Promise<TrainClassResponse> | Observable<TrainClassResponse> | TrainClassResponse;
+  ): Promise<CoachClassResponse> | Observable<CoachClassResponse> | CoachClassResponse;
 
-  getTrainClasses(
+  getCoachClasses(
     request: EmptyRequest,
     metadata?: Metadata,
-  ): Promise<TrainClassListResponse> | Observable<TrainClassListResponse> | TrainClassListResponse;
+  ): Promise<CoachClassListResponse> | Observable<CoachClassListResponse> | CoachClassListResponse;
 
-  getTrainClass(
+  getCoachClass(
     request: IdRequest,
     metadata?: Metadata,
-  ): Promise<TrainClassResponse> | Observable<TrainClassResponse> | TrainClassResponse;
+  ): Promise<CoachClassResponse> | Observable<CoachClassResponse> | CoachClassResponse;
 
-  updateTrainClass(
-    request: UpdateTrainClassRequest,
+  updateCoachClass(
+    request: UpdateCoachClassRequest,
     metadata?: Metadata,
-  ): Promise<TrainClassResponse> | Observable<TrainClassResponse> | TrainClassResponse;
+  ): Promise<CoachClassResponse> | Observable<CoachClassResponse> | CoachClassResponse;
 
-  deleteTrainClass(
+  deleteCoachClass(
     request: IdRequest,
     metadata?: Metadata,
   ): Promise<DeleteResponse> | Observable<DeleteResponse> | DeleteResponse;
@@ -989,11 +991,11 @@ export function CatalogServiceControllerMethods() {
       "getTrainType",
       "updateTrainType",
       "deleteTrainType",
-      "createTrainClass",
-      "getTrainClasses",
-      "getTrainClass",
-      "updateTrainClass",
-      "deleteTrainClass",
+      "createCoachClass",
+      "getCoachClasses",
+      "getCoachClass",
+      "updateCoachClass",
+      "deleteCoachClass",
       "createTrain",
       "getTrains",
       "getTrain",

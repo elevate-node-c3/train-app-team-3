@@ -1,8 +1,8 @@
 import { CacheService } from 'libs/cache/src';
 import {
   SearchTripsRequest,
-  TripSort,
-} from '@app/contracts/generated/catalog';
+} from '@app/contracts/generated/catalog/messages.grpc.interfaces';
+import { TripSort } from '@app/contracts/generated/catalog/methods.grpc.interfaces';
 import { TripAvailabilityProvider } from './domain/trip-availability.provider';
 import { TripSearchRepository } from './domain/trip-search.repository';
 import { TripSearchCandidate } from './domain/trip-search.model';

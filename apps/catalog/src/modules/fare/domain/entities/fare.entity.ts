@@ -9,7 +9,7 @@ export class Fare {
     public priceInPiasters: number,
     public effectiveFrom: Date,
     public train: FareReference,
-    public trainClass: FareReference,
+    public coachClass: FareReference,
     public originStation: FareReference,
     public destinationStation: FareReference,
     public readonly createdAt: Date,

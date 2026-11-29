@@ -24,7 +24,7 @@ export class TypeOrmCoachesRepository implements CoachRepository {
     const coaches = await this.coachRepository.find({
       relations: {
         train: true,
-        classOfTrain: true,
+        coachClass: true,
         coachLayout: true,
       },
     });
@@ -36,7 +36,7 @@ export class TypeOrmCoachesRepository implements CoachRepository {
       where: { id },
       relations: {
         train: true,
-        classOfTrain: true,
+        coachClass: true,
         coachLayout: true,
       },
     });
@@ -51,7 +51,7 @@ export class TypeOrmCoachesRepository implements CoachRepository {
     const updated = CoachMapper.toOrmEntity(coach);
     existing.coachNumber = updated.coachNumber;
     existing.train = updated.train;
-    existing.classOfTrain = updated.classOfTrain;
+    existing.coachClass = updated.coachClass;
     existing.coachLayout = updated.coachLayout;
 
     const saved = await this.coachRepository.save(existing);

@@ -1,6 +1,7 @@
 
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import type {
   CoachListResponse,
   CoachResponse,
@@ -22,12 +23,16 @@ export class CoachesController {
   constructor(private readonly coachesService: CoachesService) {}
 
   @GrpcMethod('CatalogService', 'CreateCoach')
-  async createCoach(data: CreateCoachRequest): Promise<CoachResponse> {
+  async createCoach(
+    data: CreateCoachRequest,
+    metadata: Metadata,
+  ): Promise<CoachResponse> {
     requireGrpcFields(
       data,
+      metadata,
       'coachNumber',
       'trainId',
-      'classOfTrainId',
+      'coachClassId',
       'coachLayoutId',
     );
     return toCatalogGrpcMessage(
@@ -36,19 +41,25 @@ export class CoachesController {
   }
 
   @GrpcMethod('CatalogService', 'GetCoaches')
-  async getCoaches(_data: EmptyRequest): Promise<CoachListResponse> {
+  async getCoaches(
+    _data: EmptyRequest,
+    metadata: Metadata,
+  ): Promise<CoachListResponse> {
     return toCatalogGrpcMessage({ items: await this.coachesService.findAll() });
   }
 
   @GrpcMethod('CatalogService', 'GetCoach')
-  async getCoach(data: IdRequest): Promise<CoachResponse> {
-    requireGrpcFields(data, 'id');
+  async getCoach(data: IdRequest, metadata: Metadata): Promise<CoachResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(await this.coachesService.findOne(data.id));
   }
 
   @GrpcMethod('CatalogService', 'UpdateCoach')
-  async updateCoach(data: UpdateCoachRequest): Promise<CoachResponse> {
-    requireGrpcFields(data, 'id');
+  async updateCoach(
+    data: UpdateCoachRequest,
+    metadata: Metadata,
+  ): Promise<CoachResponse> {
+    requireGrpcFields(data, metadata, 'id');
     const { id, ...dto } = data;
     return toCatalogGrpcMessage(
       await this.coachesService.update(id, toCatalogApplicationData(dto)),
@@ -56,8 +67,8 @@ export class CoachesController {
   }
 
   @GrpcMethod('CatalogService', 'DeleteCoach')
-  async deleteCoach(data: IdRequest): Promise<DeleteResponse> {
-    requireGrpcFields(data, 'id');
+  async deleteCoach(data: IdRequest, metadata: Metadata): Promise<DeleteResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(await this.coachesService.remove(data.id));
   }
 }

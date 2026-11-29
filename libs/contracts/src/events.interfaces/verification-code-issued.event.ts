@@ -15,5 +15,6 @@ export interface VerificationCodeIssuedEvent {
     code: string;
     purpose: VerificationPurpose;
     expiresAt: string;
+    language?: 'en' | 'ar';
   };
 }

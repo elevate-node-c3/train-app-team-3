@@ -151,7 +151,7 @@ export class TripGenerationService {
       ...validateCoaches(
         inputs.coaches.map((coach) => ({
           coachNumber: coach.coachNumber,
-          hasClass: !!coach.classOfTrain && !!coach.coachLayout,
+          hasClass: !!coach.coachClass && !!coach.coachLayout,
           seats: coach.coachLayout?.seats ?? [],
         })),
       ),
@@ -164,7 +164,7 @@ export class TripGenerationService {
           [
             ...new Set(
               inputs.coaches.flatMap((coach) =>
-                coach.classOfTrain ? [coach.classOfTrain.id] : [],
+                coach.coachClass ? [coach.coachClass.id] : [],
               ),
             ),
           ],

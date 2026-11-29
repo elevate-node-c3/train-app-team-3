@@ -13,6 +13,7 @@ import { TimetableMapper } from '../mapper/timetable.mapper';
 import { CreateTimetableDto } from '../../application/dtos/create-timetable.dto';
 import { UpdateTimetableDto } from '../../application/dtos/update-timetable.dto';
 import { loadPublishingInputs } from '../../../trip-generation/infrastructure/persistence/queries/publishing-inputs';
+import { CorrelationContext } from 'libs/observability/src/correlation-context';
 
 @Injectable()
 export class TypeOrmTimetableRepository implements TimetableRepository {
@@ -103,6 +104,7 @@ export class TypeOrmTimetableRepository implements TimetableRepository {
       const payload: TimetablePublishedEvent = {
         version: 1,
         eventId,
+        correlationId: CorrelationContext.getCurrentCorrelationId() ?? eventId,
         eventType: 'timetable-published',
         occurredAt: publishedAt.toISOString(),
         timetableId: id,

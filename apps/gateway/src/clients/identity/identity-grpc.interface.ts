@@ -57,7 +57,7 @@ export interface IdentityGrpcService {
   validateSession(data: {
     userId: string;
     sessionId: string;
-  }): Observable<IdentitySessionStatusResponse>;
+  }, metadata?: Metadata): Observable<IdentitySessionStatusResponse>;
   forgotPassword(
     email: string,
     metadata?: Metadata,

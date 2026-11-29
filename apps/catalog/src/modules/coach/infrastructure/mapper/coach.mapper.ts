@@ -1,4 +1,4 @@
-import { ClassesOfTrainsOrmEntity } from '../../../trainClass/infrastructure/entities/train-class.typeorm.entity';
+import { CoachClassOrmEntity } from '../../../coachClass/infrastructure/entities/coach-class.typeorm.entity';
 import { Coach } from '../../domain/entities/coach.entity';
 import { CoachOrmEntity } from '../entities/coach.typeorm.entity';
 import { TrainOrmEntity } from '../../../train/infrastructure/entities/train.typeorm.entity';
@@ -10,7 +10,7 @@ export class CoachMapper {
       entity.id,
       entity.coachNumber,
       { ...entity.train },
-      { ...entity.classOfTrain },
+      { ...entity.coachClass },
       { ...entity.coachLayout },
       entity.createdAt,
       entity.updatedAt,
@@ -24,8 +24,8 @@ export class CoachMapper {
     entity.train = Object.assign(new TrainOrmEntity(), {
       id: coach.train.id,
     });
-    entity.classOfTrain = Object.assign(new ClassesOfTrainsOrmEntity(), {
-      id: coach.classOfTrain.id,
+    entity.coachClass = Object.assign(new CoachClassOrmEntity(), {
+      id: coach.coachClass.id,
     });
     entity.coachLayout = Object.assign(new CoachLayout(), {
       id: coach.coachLayout.id,

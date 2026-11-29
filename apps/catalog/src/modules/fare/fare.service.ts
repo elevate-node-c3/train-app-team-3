@@ -28,7 +28,7 @@ export class FareService {
 
     const current = await this.fareRepository.findCurrent(
       dto.trainId,
-      dto.trainClassId,
+      dto.coachClassId,
       dto.originStationId,
       dto.destinationStationId,
     );
@@ -44,7 +44,7 @@ export class FareService {
         dto.priceInPiasters,
         now,
         { id: dto.trainId },
-        { id: dto.trainClassId },
+        { id: dto.coachClassId },
         { id: dto.originStationId },
         { id: dto.destinationStationId },
         now,
@@ -69,7 +69,7 @@ export class FareService {
 
     return this.create({
       trainId: fare.train.id,
-      trainClassId: fare.trainClass.id,
+      coachClassId: fare.coachClass.id,
       originStationId: fare.originStation.id,
       destinationStationId: fare.destinationStation.id,
       priceInPiasters: dto.priceInPiasters,
@@ -79,14 +79,14 @@ export class FareService {
   /** The price at a given instant (Sprint 3's quote reads the current one). */
   async priceAt(
     trainId: string,
-    trainClassId: string,
+    coachClassId: string,
     originStationId: string,
     destinationStationId: string,
     at: Date = new Date(),
   ) {
     const fare = await this.fareRepository.findCurrent(
       trainId,
-      trainClassId,
+      coachClassId,
       originStationId,
       destinationStationId,
       at,

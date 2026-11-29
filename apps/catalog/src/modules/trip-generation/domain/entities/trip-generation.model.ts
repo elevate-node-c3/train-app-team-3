@@ -35,7 +35,7 @@ export interface GenerationSeat {
 export interface GenerationCoach {
   id: string;
   coachNumber: number;
-  classOfTrain: { id: string; nameAr: string; nameEn: string } | null;
+  coachClass: { id: string; nameAr: string; nameEn: string } | null;
   coachLayout: { id: string; seats: GenerationSeat[] } | null;
 }
 

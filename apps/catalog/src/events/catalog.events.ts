@@ -7,6 +7,7 @@ export const CATALOG_ROUTING_KEYS = {
 export interface TripPublishedEvent {
   version: 1;
   eventId: string;
+  correlationId: string;
   eventType: 'trip-published';
   occurredAt: string;
   tripId: string;
@@ -46,6 +47,7 @@ export interface TripPublishedEvent {
 export interface TripWithdrawnEvent {
   version: 1;
   eventId: string;
+  correlationId: string;
   eventType: 'trip-withdrawn';
   occurredAt: string;
   tripId: string;
@@ -56,6 +58,7 @@ export interface TripWithdrawnEvent {
 export interface TimetablePublishedEvent {
   version: 1;
   eventId: string;
+  correlationId: string;
   eventType: 'timetable-published';
   occurredAt: string;
   timetableId: string;

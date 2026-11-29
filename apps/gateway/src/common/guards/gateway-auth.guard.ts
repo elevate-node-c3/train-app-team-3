@@ -13,6 +13,8 @@ import { Request } from "express";
 import { lastValueFrom } from "rxjs";
 import { I18nContext, I18nService } from "nestjs-i18n";
 import { IdentityGrpcService } from "../../clients/identity/identity-grpc.interface";
+import { GatewayLogger } from "../observability/gateway-logger.service";
+import { withCorrelationMetadata } from "../observability/correlation-metadata";
 
 export interface GatewayUser {
   sub: string;
@@ -35,13 +37,16 @@ export class GatewayAuthGuard implements CanActivate, OnModuleInit {
     configService: ConfigService,
     @Inject("IDENTITY_PACKAGE") private readonly identityClient: ClientGrpc,
     private readonly i18n: I18nService,
+    private readonly logger: GatewayLogger,
   ) {
     this.accessSecret = configService.getOrThrow<string>("JWT_ACCESS_SECRET");
   }
 
   onModuleInit(): void {
     this.identityService =
-      this.identityClient.getService<IdentityGrpcService>("IdentityService");
+      withCorrelationMetadata(
+        this.identityClient.getService<IdentityGrpcService>("IdentityService"),
+      );
   }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -50,6 +55,9 @@ export class GatewayAuthGuard implements CanActivate, OnModuleInit {
     const [scheme, token] = authorization?.split(" ") ?? [];
 
     if (scheme?.toLowerCase() !== "bearer" || !token) {
+      this.logger.warn("authentication.rejected", "GatewayAuthGuard", {
+        reason: "bearer_token_missing",
+      });
       throw new UnauthorizedException(this.translate("auth.bearerRequired"));
     }
 
@@ -60,6 +68,9 @@ export class GatewayAuthGuard implements CanActivate, OnModuleInit {
         algorithms: ["HS256"],
       });
     } catch (error) {
+      this.logger.warn("authentication.rejected", "GatewayAuthGuard", {
+        reason: "token_invalid_or_expired",
+      });
       throw new UnauthorizedException(
         this.translate("auth.tokenInvalidOrExpired"),
       );
@@ -74,6 +85,9 @@ export class GatewayAuthGuard implements CanActivate, OnModuleInit {
         (!Array.isArray(user.roles) ||
           user.roles.some((role) => typeof role !== "string")))
     ) {
+      this.logger.warn("authentication.rejected", "GatewayAuthGuard", {
+        reason: "token_claims_invalid",
+      });
       throw new UnauthorizedException(this.translate("auth.tokenInvalid"));
     }
 
@@ -84,10 +98,14 @@ export class GatewayAuthGuard implements CanActivate, OnModuleInit {
       }),
     );
     if (!session.active) {
+      this.logger.warn("authentication.rejected", "GatewayAuthGuard", {
+        reason: "session_inactive",
+      });
       throw new UnauthorizedException(this.translate("auth.sessionInactive"));
     }
 
     request.user = user;
+    this.logger.info("authentication.accepted", "GatewayAuthGuard");
     return true;
   }
 

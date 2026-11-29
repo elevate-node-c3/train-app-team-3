@@ -10,6 +10,7 @@ import { DatedTrip as DatedTripModel, DatedTripStatus } from '../../domain/entit
 import { DatedTripRepository as DatedTripRepositoryPort } from '../../domain/repositories/dated-trip.repository';
 import { DatedTrip } from '../entities/dated-trip.typeorm.entity';
 import { DatedTripMapper } from '../mapper/dated-trip.mapper';
+import { CorrelationContext } from 'libs/observability/src/correlation-context';
 
 @Injectable()
 export class TypeOrmDatedTripRepository implements DatedTripRepositoryPort {
@@ -71,6 +72,7 @@ export class TypeOrmDatedTripRepository implements DatedTripRepositoryPort {
       const payload: TripWithdrawnEvent = {
         version: 1,
         eventId,
+        correlationId: CorrelationContext.getCurrentCorrelationId() ?? eventId,
         eventType: 'trip-withdrawn',
         occurredAt: new Date().toISOString(),
         tripId: trip.id,

@@ -41,7 +41,7 @@ describe('TripGenerationService', () => {
       {
         id: 'coach-id',
         coachNumber: 1,
-        classOfTrain: { id: 'class-id', nameAr: 'درجة', nameEn: 'Class' },
+        coachClass: { id: 'class-id', nameAr: 'درجة', nameEn: 'Class' },
         coachLayout: {
           id: 'layout-id',
           seats: [

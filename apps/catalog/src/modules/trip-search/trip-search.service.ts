@@ -1,40 +1,40 @@
-import { status } from '@grpc/grpc-js';
-import { Inject, Injectable, Logger } from '@nestjs/common';
-import { RpcException } from '@nestjs/microservices';
-import { CacheService } from 'libs/cache/src';
+import { status } from "@grpc/grpc-js";
+import { Inject, Injectable, Logger } from "@nestjs/common";
+import { RpcException } from "@nestjs/microservices";
+import { CacheService } from "libs/cache/src";
 import {
   SearchTripsRequest,
   SearchTripsResponse,
   TripResult,
-  TripSort,
-} from '@app/contracts/generated/catalog';
-import { normalizeSearchNumber } from '../../../../../libs/contracts/src/search-number';
+} from "@app/contracts/generated/catalog/messages.grpc.interfaces";
+import { TripSort } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
+import { normalizeSearchNumber } from "../../../../../libs/contracts/src/search-number";
 import {
   BOOKING_WINDOW_DAYS,
   addDays,
   cairoDateOf,
   cairoIsoAt,
   isValidServiceDate,
-} from '../trip-generation/domain/policies/cairo-time';
+} from "../trip-generation/domain/policies/cairo-time";
 import {
   TripAvailabilityProvider,
   TRIP_AVAILABILITY_PROVIDER,
-} from './domain/trip-availability.provider';
+} from "./domain/trip-availability.provider";
 import {
   TripSearchRepository,
   TRIP_SEARCH_REPOSITORY,
-} from './domain/trip-search.repository';
+} from "./domain/trip-search.repository";
 import {
   TripSearchCandidate,
   TripSearchQuery,
-} from './domain/trip-search.model';
+} from "./domain/trip-search.model";
 import {
   SALES_CLOSE_MINUTES,
   TRIP_AVAILABILITY_CACHE_TTL_SECONDS,
   TRIP_SEARCH_CACHE_TTL_SECONDS,
-} from './trip-search.constants';
+} from "./application/trip-search.constants";
 
-type SearchLanguage = 'ar' | 'en';
+type SearchLanguage = "ar" | "en";
 
 interface NormalizedSearch {
   language: SearchLanguage;
@@ -46,26 +46,26 @@ interface NormalizedSearch {
   sort: TripSort;
 }
 
-const cairoClock = new Intl.DateTimeFormat('en-GB', {
-  timeZone: 'Africa/Cairo',
-  hour: '2-digit',
-  minute: '2-digit',
-  hourCycle: 'h23',
+const cairoClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Africa/Cairo",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
 });
 
 function isTripSearchCandidate(value: unknown): value is TripSearchCandidate {
-  if (!value || typeof value !== 'object') return false;
+  if (!value || typeof value !== "object") return false;
   const candidate = value as Partial<TripSearchCandidate>;
   return (
-    typeof candidate.tripId === 'string' &&
-    typeof candidate.trainId === 'string' &&
-    typeof candidate.trainNumber === 'number' &&
-    typeof candidate.trainTypeId === 'string' &&
-    typeof candidate.originStationId === 'string' &&
-    typeof candidate.destinationStationId === 'string' &&
-    typeof candidate.departureAt === 'string' &&
-    typeof candidate.arrivalAt === 'string' &&
-    typeof candidate.farePiastres === 'number'
+    typeof candidate.tripId === "string" &&
+    typeof candidate.trainId === "string" &&
+    typeof candidate.trainNumber === "number" &&
+    typeof candidate.trainTypeId === "string" &&
+    typeof candidate.originStationId === "string" &&
+    typeof candidate.destinationStationId === "string" &&
+    typeof candidate.departureAt === "string" &&
+    typeof candidate.arrivalAt === "string" &&
+    typeof candidate.farePiastres === "number"
   );
 }
 
@@ -75,7 +75,7 @@ function invalidField(
   language: SearchLanguage,
 ): RpcException {
   const message =
-    language === 'ar'
+    language === "ar"
       ? `${field}: ${reason}. غيّر ${field}.`
       : `${field}: ${reason}. Change ${field}.`;
   return new RpcException({ code: status.INVALID_ARGUMENT, message });
@@ -86,11 +86,7 @@ function isValidClock(value: string): boolean {
 }
 
 function isSeatCount(value: unknown): value is number {
-  return (
-    typeof value === 'number' &&
-    Number.isSafeInteger(value) &&
-    value >= 0
-  );
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
 @Injectable()
@@ -119,29 +115,29 @@ export class TripSearchService {
 
     if (!origin || !origin.isActive) {
       throw invalidField(
-        'origin_station_id',
-        'must identify an active station',
+        "origin_station_id",
+        "must identify an active station",
         search.language,
       );
     }
     if (!destination || !destination.isActive) {
       throw invalidField(
-        'destination_station_id',
-        'must identify an active station',
+        "destination_station_id",
+        "must identify an active station",
         search.language,
       );
     }
     if (search.query.originStationId === search.query.destinationStationId) {
       throw invalidField(
-        'destination_station_id',
-        'must differ from origin_station_id',
+        "destination_station_id",
+        "must differ from origin_station_id",
         search.language,
       );
     }
     if (!seatClass) {
       throw invalidField(
-        'seat_class_id',
-        'must identify an existing seat class',
+        "seat_class_id",
+        "must identify an existing seat class",
         search.language,
       );
     }
@@ -150,8 +146,8 @@ export class TripSearchService {
       !(await this.repository.hasTrainNumber(search.query.trainNumber))
     ) {
       throw invalidField(
-        'train_number',
-        'must identify an existing train',
+        "train_number",
+        "must identify an existing train",
         search.language,
       );
     }
@@ -202,20 +198,20 @@ export class TripSearchService {
   }
 
   private normalizeRequest(request: SearchTripsRequest): NormalizedSearch {
-    const language = request.language ?? 'en';
-    if (language !== 'ar' && language !== 'en') {
-      throw invalidField('language', 'must be either en or ar', 'en');
+    const language = request.language ?? "en";
+    if (language !== "ar" && language !== "en") {
+      throw invalidField("language", "must be either en or ar", "en");
     }
 
     const requiredFields = [
-      ['origin_station_id', request.originStationId],
-      ['destination_station_id', request.destinationStationId],
-      ['departure_date', request.departureDate],
-      ['seat_class_id', request.seatClassId],
+      ["origin_station_id", request.originStationId],
+      ["destination_station_id", request.destinationStationId],
+      ["departure_date", request.departureDate],
+      ["seat_class_id", request.seatClassId],
     ] as const;
     for (const [field, value] of requiredFields) {
-      if (typeof value !== 'string' || value.length === 0) {
-        throw invalidField(field, 'is required', language);
+      if (typeof value !== "string" || value.length === 0) {
+        throw invalidField(field, "is required", language);
       }
     }
 
@@ -225,8 +221,8 @@ export class TripSearchService {
       )
     ) {
       throw invalidField(
-        'origin_station_id',
-        'must be a valid station ID',
+        "origin_station_id",
+        "must be a valid station ID",
         language,
       );
     }
@@ -236,8 +232,8 @@ export class TripSearchService {
       )
     ) {
       throw invalidField(
-        'destination_station_id',
-        'must be a valid station ID',
+        "destination_station_id",
+        "must be a valid station ID",
         language,
       );
     }
@@ -246,59 +242,55 @@ export class TripSearchService {
         request.seatClassId!,
       )
     ) {
-      throw invalidField('seat_class_id', 'must be a valid class ID', language);
+      throw invalidField("seat_class_id", "must be a valid class ID", language);
     }
 
     if (!isValidServiceDate(request.departureDate!)) {
       throw invalidField(
-        'departure_date',
-        'must be a real date in YYYY-MM-DD format',
+        "departure_date",
+        "must be a real date in YYYY-MM-DD format",
         language,
       );
     }
     const today = cairoDateOf(Date.now());
     const lastBookableDate = addDays(today, BOOKING_WINDOW_DAYS - 1);
     if (request.departureDate! < today) {
-      throw invalidField(
-        'departure_date',
-        'must not be in the past',
-        language,
-      );
+      throw invalidField("departure_date", "must not be in the past", language);
     }
     if (request.departureDate! > lastBookableDate) {
       throw invalidField(
-        'departure_date',
+        "departure_date",
         `must be on or before ${lastBookableDate}, the last bookable date`,
         language,
       );
     }
 
     let trainNumber: number | undefined;
-    if (request.trainNumber !== undefined && request.trainNumber !== '') {
+    if (request.trainNumber !== undefined && request.trainNumber !== "") {
       const normalizedTrainNumber = normalizeSearchNumber(request.trainNumber);
       if (!/^[1-9]\d*$/.test(normalizedTrainNumber)) {
         throw invalidField(
-          'train_number',
-          'must contain a positive whole number',
+          "train_number",
+          "must contain a positive whole number",
           language,
         );
       }
       trainNumber = Number(normalizedTrainNumber);
       if (!Number.isSafeInteger(trainNumber)) {
         throw invalidField(
-          'train_number',
-          'must be a safe whole number',
+          "train_number",
+          "must be a safe whole number",
           language,
         );
       }
     }
 
     for (const [field, value] of [
-      ['departure_time_from', request.departureTimeFrom],
-      ['departure_time_to', request.departureTimeTo],
+      ["departure_time_from", request.departureTimeFrom],
+      ["departure_time_to", request.departureTimeTo],
     ] as const) {
       if (value !== undefined && !isValidClock(value)) {
-        throw invalidField(field, 'must use HH:mm format', language);
+        throw invalidField(field, "must use HH:mm format", language);
       }
     }
     if (
@@ -307,8 +299,8 @@ export class TripSearchService {
         request.maximumFarePiastres < 0)
     ) {
       throw invalidField(
-        'maximum_fare_piastres',
-        'must be a non-negative whole number of piastres',
+        "maximum_fare_piastres",
+        "must be a non-negative whole number of piastres",
         language,
       );
     }
@@ -316,7 +308,7 @@ export class TripSearchService {
       request.trainType !== undefined &&
       request.trainType.trim().length === 0
     ) {
-      throw invalidField('train_type', 'must not be empty', language);
+      throw invalidField("train_type", "must not be empty", language);
     }
 
     const sort = request.sort ?? TripSort.TRIP_SORT_DEPARTURE_TIME;
@@ -325,7 +317,7 @@ export class TripSearchService {
       sort !== TripSort.TRIP_SORT_DURATION &&
       sort !== TripSort.TRIP_SORT_FARE
     ) {
-      throw invalidField('sort', 'is not a supported sort order', language);
+      throw invalidField("sort", "is not a supported sort order", language);
     }
 
     return {
@@ -349,13 +341,13 @@ export class TripSearchService {
     query: TripSearchQuery,
   ): Promise<TripSearchCandidate[]> {
     const key = [
-      'catalog:trip-search:v1',
+      "catalog:trip-search:v1",
       query.departureDate,
       query.originStationId,
       query.destinationStationId,
       query.seatClassId,
-      query.trainNumber ?? 'all',
-    ].join(':');
+      query.trainNumber ?? "all",
+    ].join(":");
 
     try {
       const cached = await this.cache.get<unknown>(key);
@@ -407,7 +399,9 @@ export class TripSearchService {
           continue;
         }
         if (cached !== null) {
-          this.logger.warn(`Ignoring invalid availability cache value for ${key}`);
+          this.logger.warn(
+            `Ignoring invalid availability cache value for ${key}`,
+          );
         }
       } catch (error) {
         this.logger.warn(
@@ -419,7 +413,9 @@ export class TripSearchService {
 
     if (uncached.length === 0) return availability;
 
-    const uncachedIds = [...new Set(uncached.map((candidate) => candidate.tripId))];
+    const uncachedIds = [
+      ...new Set(uncached.map((candidate) => candidate.tripId)),
+    ];
     const fetched = await this.availabilityProvider.getAvailability(
       query,
       uncachedIds,
@@ -430,7 +426,7 @@ export class TripSearchService {
       if (!isSeatCount(availableSeats)) {
         throw new RpcException({
           code: status.INTERNAL,
-          message: 'Trip capacity provider returned an invalid seat count.',
+          message: "Trip capacity provider returned an invalid seat count.",
         });
       }
       availability.set(candidate.tripId, availableSeats);
@@ -455,12 +451,12 @@ export class TripSearchService {
     query: TripSearchQuery,
   ): string {
     return [
-      'catalog:trip-availability:v1',
+      "catalog:trip-availability:v1",
       candidate.tripId,
       query.seatClassId,
       query.originStationId,
       query.destinationStationId,
-    ].join(':');
+    ].join(":");
   }
 
   private matchesFilters(
@@ -515,12 +511,11 @@ export class TripSearchService {
       tripId: candidate.tripId,
       trainNumber: String(candidate.trainNumber),
       trainType:
-        language === 'ar'
+        language === "ar"
           ? candidate.trainTypeNameAr
           : candidate.trainTypeNameEn,
       seatClassId,
-      seatClassName:
-        language === 'ar' ? seatClassNameAr : seatClassNameEn,
+      seatClassName: language === "ar" ? seatClassNameAr : seatClassNameEn,
       originStationId: candidate.originStationId,
       originStationNameEn: candidate.originStationNameEn,
       originStationNameAr: candidate.originStationNameAr,
@@ -534,7 +529,7 @@ export class TripSearchService {
       availableSeats,
       farePiastres: candidate.farePiastres,
       soldOut: availableSeats === 0,
-      currencyCode: 'EGP',
+      currencyCode: "EGP",
     };
   }
 
@@ -544,18 +539,18 @@ export class TripSearchService {
     trainNumberSpecified: boolean,
   ): string {
     if (!routeExists && trainNumberSpecified) {
-      return language === 'ar'
-        ? 'هذا القطار لا يخدم هذا المسار؛ غيّر رقم القطار أو امسحه.'
-        : 'This train does not serve this route; change or clear the train number.';
+      return language === "ar"
+        ? "هذا القطار لا يخدم هذا المسار؛ غيّر رقم القطار أو امسحه."
+        : "This train does not serve this route; change or clear the train number.";
     }
     if (!routeExists) {
-      return language === 'ar'
-        ? 'لا يوجد قطار يسير بين هاتين المحطتين بهذا الاتجاه؛ غيّر محطتي الانطلاق والوصول.'
-        : 'No train runs between these stations in this direction; change the stations.';
+      return language === "ar"
+        ? "لا يوجد قطار يسير بين هاتين المحطتين بهذا الاتجاه؛ غيّر محطتي الانطلاق والوصول."
+        : "No train runs between these stations in this direction; change the stations.";
     }
-    return language === 'ar'
-      ? 'عفوا, لا يوجد مواعيد متاحة في التاريخ المختار'
-      : 'Sorry, no trains available on the selected date';
+    return language === "ar"
+      ? "عفوا, لا يوجد مواعيد متاحة في التاريخ المختار"
+      : "Sorry, no trains available on the selected date";
   }
 
   private compareResults(
@@ -564,7 +559,7 @@ export class TripSearchService {
     sort: TripSort,
   ): number {
     const departureDifference =
-      Date.parse(left.departureAt ?? '') - Date.parse(right.departureAt ?? '');
+      Date.parse(left.departureAt ?? "") - Date.parse(right.departureAt ?? "");
     const difference =
       sort === TripSort.TRIP_SORT_DURATION
         ? (left.durationMinutes ?? 0) - (right.durationMinutes ?? 0)

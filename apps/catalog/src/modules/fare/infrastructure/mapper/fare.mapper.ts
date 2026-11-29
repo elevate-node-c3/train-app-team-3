@@ -8,7 +8,7 @@ export class FareMapper {
       entity.priceInPiasters,
       entity.effectiveFrom,
       { ...entity.train },
-      { ...entity.trainClass },
+      { ...entity.coachClass },
       { ...entity.originStation },
       { ...entity.destinationStation },
       entity.createdAt,
@@ -22,7 +22,7 @@ export class FareMapper {
     entity.priceInPiasters = fare.priceInPiasters;
     entity.effectiveFrom = fare.effectiveFrom;
     entity.train = { id: fare.train.id } as FareOrmEntity['train'];
-    entity.trainClass = { id: fare.trainClass.id } as FareOrmEntity['trainClass'];
+    entity.coachClass = { id: fare.coachClass.id } as FareOrmEntity['coachClass'];
     entity.originStation = { id: fare.originStation.id } as FareOrmEntity['originStation'];
     entity.destinationStation = { id: fare.destinationStation.id } as FareOrmEntity['destinationStation'];
     return entity;

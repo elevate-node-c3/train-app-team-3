@@ -1,6 +1,6 @@
 import { NestFactory } from "@nestjs/core";
 import { MicroserviceOptions, Transport } from "@nestjs/microservices";
-import { NOTIFICATION_EVENTS_QUEUE } from "../../../libs/contracts/src/events.interfaces/verification-code-issued.event";
+import { VERIFICATION_CODE_ISSUED_EVENT_KEY } from "../../../libs/contracts/src/events.interfaces/verification-code-issued.event";
 import { AppModule } from "./app.module";
 
 async function bootstrap() {

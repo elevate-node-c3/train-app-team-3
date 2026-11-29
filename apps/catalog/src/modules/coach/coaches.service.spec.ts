@@ -31,7 +31,7 @@ describe('CoachesService', () => {
     await service.create({
       coachNumber: 3,
       trainId: 'train-id',
-      classOfTrainId: 'class-id',
+      coachClassId: 'class-id',
       coachLayoutId: 'layout-id',
     });
 
@@ -39,7 +39,7 @@ describe('CoachesService', () => {
       expect.objectContaining({
         coachNumber: 3,
         train: { id: 'train-id' },
-        classOfTrain: { id: 'class-id' },
+        coachClass: { id: 'class-id' },
         coachLayout: { id: 'layout-id' },
       }),
     );
@@ -52,7 +52,7 @@ describe('CoachesService', () => {
       service.update('missing-coach', {
         coachNumber: 4,
         trainId: 'train-id',
-        classOfTrainId: 'class-id',
+        coachClassId: 'class-id',
         coachLayoutId: 'layout-id',
       }),
     ).rejects.toBeInstanceOf(NotFoundException);

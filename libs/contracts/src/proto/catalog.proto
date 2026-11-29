@@ -56,11 +56,11 @@ service CatalogService {
   rpc GetTrainType(IdRequest) returns (TrainTypeResponse);
   rpc UpdateTrainType(UpdateTrainTypeRequest) returns (TrainTypeResponse);
   rpc DeleteTrainType(IdRequest) returns (DeleteResponse);
-  rpc CreateTrainClass(CreateTrainClassRequest) returns (TrainClassResponse);
-  rpc GetTrainClasses(EmptyRequest) returns (TrainClassListResponse);
-  rpc GetTrainClass(IdRequest) returns (TrainClassResponse);
-  rpc UpdateTrainClass(UpdateTrainClassRequest) returns (TrainClassResponse);
-  rpc DeleteTrainClass(IdRequest) returns (DeleteResponse);
+  rpc CreateCoachClass(CreateCoachClassRequest) returns (CoachClassResponse);
+  rpc GetCoachClasses(EmptyRequest) returns (CoachClassListResponse);
+  rpc GetCoachClass(IdRequest) returns (CoachClassResponse);
+  rpc UpdateCoachClass(UpdateCoachClassRequest) returns (CoachClassResponse);
+  rpc DeleteCoachClass(IdRequest) returns (DeleteResponse);
   rpc CreateTrain(CreateTrainRequest) returns (TrainResponse);
   rpc GetTrains(EmptyRequest) returns (TrainListResponse);
   rpc GetTrain(IdRequest) returns (TrainResponse);
@@ -425,25 +425,25 @@ message TrainTypeListResponse {
 // Train Classes
 // ============================================================================
 
-message CreateTrainClassRequest {
+message CreateCoachClassRequest {
   string name_ar = 1;
   string name_en = 2;
 }
 
-message UpdateTrainClassRequest {
+message UpdateCoachClassRequest {
   string id = 1;
   optional string name_ar = 2;
   optional string name_en = 3;
 }
 
-message TrainClassResponse {
+message CoachClassResponse {
   string id = 1;
   string name_ar = 2;
   string name_en = 3;
 }
 
-message TrainClassListResponse {
-  repeated TrainClassResponse items = 1;
+message CoachClassListResponse {
+  repeated CoachClassResponse items = 1;
 }
 
 // ============================================================================
@@ -512,7 +512,7 @@ message CoachLayoutListResponse {
 message CreateCoachRequest {
   int32 coach_number = 1;
   string train_id = 2;
-  string class_of_train_id = 3;
+  string coach_class_id = 3;
   string coach_layout_id = 4;
 }
 
@@ -520,7 +520,7 @@ message UpdateCoachRequest {
   string id = 1;
   optional int32 coach_number = 2;
   optional string train_id = 3;
-  optional string class_of_train_id = 4;
+  optional string coach_class_id = 4;
   optional string coach_layout_id = 5;
 }
 
@@ -529,7 +529,7 @@ message TrainRef {
   int32 number = 2;
 }
 
-message TrainClassRef {
+message CoachClassRef {
   string id = 1;
   string name_ar = 2;
   string name_en = 3;
@@ -545,7 +545,7 @@ message CoachResponse {
   string id = 1;
   int32 coach_number = 2;
   TrainRef train = 3;
-  TrainClassRef class_of_train = 4;
+  CoachClassRef coach_class = 4;
   CoachLayoutRef coach_layout = 5;
 }
 
@@ -626,6 +626,8 @@ message TimetableStopResponse {
   int32 stop_order = 4;
   TimetableRef timetable = 5;
   StationRef station = 6;
+  string created_at = 7;
+  string updated_at = 8;
 }
 
 message TimetableStopListResponse {

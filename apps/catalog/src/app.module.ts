@@ -9,7 +9,7 @@ import { TrainsModule } from './modules/train/trains.module';
 import { GovernoratesModule } from './modules/governorates/governorates.module';
 import { CitiesModule } from './modules/cities/cities.module';
 import { TrainTypesModule } from './modules/trainType/train-types.module';
-import { TrainClassesModule } from './modules/trainClass/train-classes.module';
+import { CoachClassesModule } from './modules/coachClass/coach-classes.module';
 import { CoachLayoutModule } from './modules/coachLayout/coach-layouts.module';
 import { CoachesModule } from './modules/coach/coaches.module';
 import { TimetablesModule } from './modules/timetable/timetables.module';
@@ -39,7 +39,7 @@ import { TripSearchModule } from './modules/trip-search/trip-search.module';
     CitiesModule,
     TrainsModule,
     TrainTypesModule,
-    TrainClassesModule,
+    CoachClassesModule,
     CoachLayoutModule,
     CoachesModule,
     FareModule,

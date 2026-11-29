@@ -22,6 +22,7 @@ import { CreatePassengerDto } from "./dtos/create-passenger.dto";
 import { PassengerIdDto } from "./dtos/passenger-id.dto";
 import { UpdatePassengerDto } from "./dtos/update-passenger.dto";
 import { PassengerType } from "./enums/passenger-type.enum";
+import { withCorrelationMetadata } from "../../common/observability/correlation-metadata";
 
 const PASSENGER_TYPE_GRPC_VALUE: Record<PassengerType, number> = {
   [PassengerType.REGULAR]: 1,
@@ -38,7 +39,9 @@ export class PassengersController implements OnModuleInit {
 
   onModuleInit(): void {
     this.identityService =
-      this.client.getService<IdentityGrpcService>("IdentityService");
+      withCorrelationMetadata(
+        this.client.getService<IdentityGrpcService>("IdentityService"),
+      );
   }
 
   @Post()

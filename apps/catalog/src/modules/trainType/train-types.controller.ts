@@ -1,5 +1,6 @@
 import { Controller } from '@nestjs/common';
 import { GrpcMethod } from '@nestjs/microservices';
+import { Metadata } from '@grpc/grpc-js';
 import type {
   CreateTrainTypeRequest,
   DeleteResponse,
@@ -23,29 +24,37 @@ export class TrainTypesController {
   @GrpcMethod('CatalogService', 'CreateTrainType')
   async createTrainType(
     data: CreateTrainTypeRequest,
+    metadata: Metadata,
   ): Promise<TrainTypeResponse> {
-    requireGrpcFields(data, 'nameAr', 'nameEn');
+    requireGrpcFields(data, metadata, 'nameAr', 'nameEn');
     return toCatalogGrpcMessage(
       await this.service.create(toCatalogApplicationData(data)),
     );
   }
 
   @GrpcMethod('CatalogService', 'GetTrainTypes')
-  async getTrainTypes(_data: EmptyRequest): Promise<TrainTypeListResponse> {
+  async getTrainTypes(
+    _data: EmptyRequest,
+    metadata: Metadata,
+  ): Promise<TrainTypeListResponse> {
     return toCatalogGrpcMessage({ items: await this.service.findAll() });
   }
 
   @GrpcMethod('CatalogService', 'GetTrainType')
-  async getTrainType(data: IdRequest): Promise<TrainTypeResponse> {
-    requireGrpcFields(data, 'id');
+  async getTrainType(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<TrainTypeResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(await this.service.findOne(data.id));
   }
 
   @GrpcMethod('CatalogService', 'UpdateTrainType')
   async updateTrainType(
     data: UpdateTrainTypeRequest,
+    metadata: Metadata,
   ): Promise<TrainTypeResponse> {
-    requireGrpcFields(data, 'id');
+    requireGrpcFields(data, metadata, 'id');
     const { id, ...dto } = data;
     return toCatalogGrpcMessage(
       await this.service.update(id, toCatalogApplicationData(dto)),
@@ -53,8 +62,11 @@ export class TrainTypesController {
   }
 
   @GrpcMethod('CatalogService', 'DeleteTrainType')
-  async deleteTrainType(data: IdRequest): Promise<DeleteResponse> {
-    requireGrpcFields(data, 'id');
+  async deleteTrainType(
+    data: IdRequest,
+    metadata: Metadata,
+  ): Promise<DeleteResponse> {
+    requireGrpcFields(data, metadata, 'id');
     return toCatalogGrpcMessage(await this.service.remove(data.id));
   }
 }

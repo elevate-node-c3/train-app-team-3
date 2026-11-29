@@ -5,7 +5,7 @@ export class CreateFareDto {
   trainId!: string;
 
   @IsUUID()
-  trainClassId!: string;
+  coachClassId!: string;
 
   @IsUUID()
   originStationId!: string;

@@ -8,7 +8,7 @@ export interface FareRepository {
   findById(id: string): Promise<Fare | null>;
   findCurrent(
     trainId: string,
-    trainClassId: string,
+    coachClassId: string,
     originStationId: string,
     destinationStationId: string,
     at?: Date,

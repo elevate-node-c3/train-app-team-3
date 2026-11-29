@@ -1,7 +1,7 @@
 import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { TrainOrmEntity } from "../../../train/infrastructure/entities/train.typeorm.entity";
 import { CoachLayout } from "../../../coachLayout/infrastructure/entities/coach-layout.typeorm.entity";
-import { ClassesOfTrainsOrmEntity } from "../../../trainClass/infrastructure/entities/train-class.typeorm.entity";
+import { CoachClassOrmEntity } from "../../../coachClass/infrastructure/entities/coach-class.typeorm.entity";
 
 
 @Entity()
@@ -20,9 +20,9 @@ export class CoachOrmEntity{
   train!: TrainOrmEntity;
 
 
-  @ManyToOne(() => ClassesOfTrainsOrmEntity, (classOfTrain) => classOfTrain.coaches)
+  @ManyToOne(() => CoachClassOrmEntity, (coachClass) => coachClass.coaches)
   @JoinColumn({ name: 'classOfTrain_id' })
-  classOfTrain!: ClassesOfTrainsOrmEntity;
+  coachClass!: CoachClassOrmEntity;
 
 
   @ManyToOne(() => CoachLayout, (coachLayout) => coachLayout.coaches)

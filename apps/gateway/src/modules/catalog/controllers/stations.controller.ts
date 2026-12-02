@@ -21,6 +21,7 @@ import {
 import { toCatalogGrpcMessage } from "libs/contracts/src/catalog-message.mapper";
 import { UsePipes, ValidationPipe } from "@nestjs/common";
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
+import { Roles } from "../../../common/decorators/roles.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
 
@@ -53,6 +54,7 @@ export class StationsController implements OnModuleInit {
   // Stations
 
   @Post("/")
+  @Roles("operator")
   createStation(@Body() dto: CreateStationDto) {
     return this.catalogService.createStation(this.toGrpcRequest(dto));
   }
@@ -68,6 +70,7 @@ export class StationsController implements OnModuleInit {
   }
 
   @Patch("/:id")
+  @Roles("operator")
   updateStation(@Param("id") id: string, @Body() dto: UpdateStationDto) {
     return this.catalogService.updateStation(
       this.toGrpcRequest({ id, ...dto }),
@@ -75,6 +78,7 @@ export class StationsController implements OnModuleInit {
   }
 
   @Patch("/:id/alternative-names")
+  @Roles("operator")
   updateAlternativeNames(
     @Param("id") id: string,
     @Body() dto: UpdateAlternativeNamesDto,
@@ -85,6 +89,7 @@ export class StationsController implements OnModuleInit {
   }
 
   @Patch("/:id/status")
+  @Roles("operator")
   updateStationStatus(
     @Param("id") id: string,
     @Body() dto: UpdateStationStatusDto,

@@ -15,6 +15,7 @@ import { ClientGrpc } from "@nestjs/microservices";
 import { toCatalogGrpcMessage } from "libs/contracts/src/catalog-message.mapper";
 import { CreateCoachDto, UpdateCoachDto } from "../dtos/coach.dto";
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
+import { Roles } from "../../../common/decorators/roles.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
 
@@ -39,7 +40,9 @@ export class CoachesController implements OnModuleInit {
     return toCatalogGrpcMessage(payload);
   }
 
-  @Post() create(@Body() dto: CreateCoachDto) {
+  @Post()
+  @Roles("operator")
+  create(@Body() dto: CreateCoachDto) {
     return this.catalogService.createCoach(this.toGrpcRequest(dto));
   }
   @Get() findAll() {
@@ -48,10 +51,14 @@ export class CoachesController implements OnModuleInit {
   @Get(":id") findOne(@Param("id") id: string) {
     return this.catalogService.getCoach({ id });
   }
-  @Patch(":id") update(@Param("id") id: string, @Body() dto: UpdateCoachDto) {
+  @Patch(":id")
+  @Roles("operator")
+  update(@Param("id") id: string, @Body() dto: UpdateCoachDto) {
     return this.catalogService.updateCoach(this.toGrpcRequest({ id, ...dto }));
   }
-  @Delete(":id") remove(@Param("id") id: string) {
+  @Delete(":id")
+  @Roles("operator")
+  remove(@Param("id") id: string) {
     return this.catalogService.deleteCoach({ id });
   }
 }

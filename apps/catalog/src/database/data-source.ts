@@ -5,13 +5,17 @@ import { DataSource } from "typeorm";
 import { migrations } from "./migrations";
 
 dotenv.config({ path: join(process.cwd(), "apps/catalog/.env") });
+const password = process.env.CATALOG_DB_PASSWORD;
 
+if (!password) {
+  throw new Error("CATALOG_DB_PASSWORD is required");
+}
 export default new DataSource({
   type: "postgres",
   host: process.env.CATALOG_DB_HOST ?? "localhost",
   port: Number(process.env.CATALOG_DB_PORT) || 5432,
   username: process.env.CATALOG_DB_USER ?? "postgres",
-  password: process.env.CATALOG_DB_PASS ?? "76895508*",
+  password: password,
   database: process.env.CATALOG_DB_NAME ?? "catalog_db",
   entities: [
     join(

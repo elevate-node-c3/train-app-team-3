@@ -3,7 +3,7 @@ import { StationOrmEntity } from "../entities/stations.typeorm.entity";
 import { TypeOrmStationRepository } from "./stations.typeorm.repository";
 
 describe("TypeOrmStationRepository search", () => {
-  it("normalizes stored English and Arabic names before matching", async () => {
+  it("matches normalized station, city, and governorate names with literal LIKE terms", async () => {
     const queryBuilder = {
       leftJoinAndSelect: jest.fn().mockReturnThis(),
       where: jest.fn().mockReturnThis(),
@@ -17,7 +17,7 @@ describe("TypeOrmStationRepository search", () => {
       repository as unknown as Repository<StationOrmEntity>,
     );
 
-    await stationRepository.findByName("ا");
+    await stationRepository.findByName("sidi 50%_\\ gaber");
 
     expect(queryBuilder.where).toHaveBeenCalledWith(
       "station.isActive = :isActive",
@@ -33,7 +33,19 @@ describe("TypeOrmStationRepository search", () => {
     expect(where).toContain(
       "LOWER(translate(station.alternativeNames, 'أإآٱةىًٌٍَُِّْٰـ', 'ااااهي'))",
     );
-    expect(where.match(/ILIKE :searchTerm/g)).toHaveLength(3);
-    expect(parameters).toEqual({ searchTerm: "%ا%" });
+    expect(where).toContain(
+      "LOWER(translate(city.name_en, 'أإآٱةىًٌٍَُِّْٰـ', 'ااااهي'))",
+    );
+    expect(where).toContain(
+      "LOWER(translate(city.name_ar, 'أإآٱةىًٌٍَُِّْٰـ', 'ااااهي'))",
+    );
+    expect(where).toContain(
+      "LOWER(translate(governorate.name_en, 'أإآٱةىًٌٍَُِّْٰـ', 'ااااهي'))",
+    );
+    expect(where).toContain(
+      "LOWER(translate(governorate.name_ar, 'أإآٱةىًٌٍَُِّْٰـ', 'ااااهي'))",
+    );
+    expect(where.match(/ILIKE :searchTerm ESCAPE '\\'/g)).toHaveLength(7);
+    expect(parameters).toEqual({ searchTerm: "%sidi 50\\%\\_\\\\ gaber%" });
   });
 });

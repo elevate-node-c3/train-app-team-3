@@ -85,7 +85,9 @@ export class StationsController {
     requireGrpcFields(data, metadata, "q");
     const language = getCatalogLanguage(metadata) ?? "en";
     const stations = await this.stationsService.findByName(data.q, language);
-    return toCatalogGrpcMessage({ stations });
+    return toCatalogGrpcMessage({
+      stations: stations.map((station) => this.toResponse(station, language)),
+    });
   }
 
   @GrpcMethod("CatalogService", "UpdateStation")

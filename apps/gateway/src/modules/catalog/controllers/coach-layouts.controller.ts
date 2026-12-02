@@ -18,6 +18,7 @@ import {
   UpdateCoachLayoutDto,
 } from "../dtos/coach-layout.dto";
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
+import { Roles } from "../../../common/decorators/roles.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
 
@@ -42,7 +43,9 @@ export class CoachLayoutsController implements OnModuleInit {
     return toCatalogGrpcMessage(payload);
   }
 
-  @Post() create(@Body() dto: CreateCoachLayoutDto) {
+  @Post()
+  @Roles("operator")
+  create(@Body() dto: CreateCoachLayoutDto) {
     return this.catalogService.createCoachLayout(this.toGrpcRequest(dto));
   }
   @Get() findAll() {
@@ -51,7 +54,9 @@ export class CoachLayoutsController implements OnModuleInit {
   @Get(":id") findOne(@Param("id") id: string) {
     return this.catalogService.getCoachLayout({ id });
   }
-  @Patch(":id") update(
+  @Patch(":id")
+  @Roles("operator")
+  update(
     @Param("id") id: string,
     @Body() dto: UpdateCoachLayoutDto,
   ) {
@@ -59,7 +64,9 @@ export class CoachLayoutsController implements OnModuleInit {
       this.toGrpcRequest({ id, ...dto }),
     );
   }
-  @Delete(":id") remove(@Param("id") id: string) {
+  @Delete(":id")
+  @Roles("operator")
+  remove(@Param("id") id: string) {
     return this.catalogService.deleteCoachLayout({ id });
   }
 }

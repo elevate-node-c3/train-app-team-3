@@ -17,6 +17,12 @@ export interface FareRow {
   price: number;
 }
 
+export interface PublishingCoachInput {
+  coachNumber: number;
+  coachClass: { id: string } | null;
+  coachLayout: { seats: SeatInput[] } | null;
+}
+
 export function validateWorkingDays(days: string[]): string[] {
   if (!days.length) return ['A timetable must run on at least one day'];
   return days
@@ -104,5 +110,42 @@ export function validateCoaches(
       problems.push(`Coach ${coach.coachNumber}: ${problem}`);
     }
   }
+  return problems;
+}
+
+export function validatePublishingInputs(
+  workingDays: string[],
+  stops: StopInput[],
+  coaches: PublishingCoachInput[],
+  fares: FareRow[],
+): string[] {
+  const problems = [
+    ...validateWorkingDays(workingDays),
+    ...validateStops(stops),
+    ...validateCoaches(
+      coaches.map((coach) => ({
+        coachNumber: coach.coachNumber,
+        hasClass: !!coach.coachClass && !!coach.coachLayout,
+        seats: coach.coachLayout?.seats ?? [],
+      })),
+    ),
+  ];
+
+  if (!problems.length) {
+    problems.push(
+      ...validateFareMatrix(
+        stops.map((stop) => stop.stationId),
+        [
+          ...new Set(
+            coaches.flatMap((coach) =>
+              coach.coachClass ? [coach.coachClass.id] : [],
+            ),
+          ),
+        ],
+        fares,
+      ),
+    );
+  }
+
   return problems;
 }

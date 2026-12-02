@@ -15,6 +15,7 @@ import { ClientGrpc } from "@nestjs/microservices";
 import { toCatalogGrpcMessage } from "libs/contracts/src/catalog-message.mapper";
 import { CreateTrainTypeDto, UpdateTrainTypeDto } from "../dtos/train-type.dto";
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
+import { Roles } from "../../../common/decorators/roles.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
 
@@ -39,7 +40,9 @@ export class TrainTypesController implements OnModuleInit {
     return toCatalogGrpcMessage(payload);
   }
 
-  @Post() create(@Body() dto: CreateTrainTypeDto) {
+  @Post()
+  @Roles("operator")
+  create(@Body() dto: CreateTrainTypeDto) {
     return this.catalogService.createTrainType(this.toGrpcRequest(dto));
   }
   @Get() findAll() {
@@ -48,7 +51,9 @@ export class TrainTypesController implements OnModuleInit {
   @Get(":id") findOne(@Param("id") id: string) {
     return this.catalogService.getTrainType({ id });
   }
-  @Patch(":id") update(
+  @Patch(":id")
+  @Roles("operator")
+  update(
     @Param("id") id: string,
     @Body() dto: UpdateTrainTypeDto,
   ) {
@@ -56,7 +61,9 @@ export class TrainTypesController implements OnModuleInit {
       this.toGrpcRequest({ id, ...dto }),
     );
   }
-  @Delete(":id") remove(@Param("id") id: string) {
+  @Delete(":id")
+  @Roles("operator")
+  remove(@Param("id") id: string) {
     return this.catalogService.deleteTrainType({ id });
   }
 }

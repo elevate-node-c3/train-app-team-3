@@ -33,14 +33,15 @@ export class TypeOrmStationRepository implements StationRepository {
   }
 
   async findByName(name: string): Promise<Station[]> {
-    const searchTerm = `%${name}%`;
+    const escapedName = name.replace(/[\\%_]/g, "\\$&");
+    const searchTerm = `%${escapedName}%`;
     const stations = await this.repository
       .createQueryBuilder('station')
       .leftJoinAndSelect('station.city', 'city')
       .leftJoinAndSelect('city.governorate', 'governorate')
       .where('station.isActive = :isActive', { isActive: true })
       .andWhere(
-        `(${normalizeArabicSearchSql('station.name_en')} ILIKE :searchTerm OR ${normalizeArabicSearchSql('station.name_ar')} ILIKE :searchTerm OR ${normalizeArabicSearchSql('station.alternativeNames')} ILIKE :searchTerm)`,
+        `(${normalizeArabicSearchSql('station.name_en')} ILIKE :searchTerm ESCAPE '\\' OR ${normalizeArabicSearchSql('station.name_ar')} ILIKE :searchTerm ESCAPE '\\' OR ${normalizeArabicSearchSql('station.alternativeNames')} ILIKE :searchTerm ESCAPE '\\' OR ${normalizeArabicSearchSql('city.name_en')} ILIKE :searchTerm ESCAPE '\\' OR ${normalizeArabicSearchSql('city.name_ar')} ILIKE :searchTerm ESCAPE '\\' OR ${normalizeArabicSearchSql('governorate.name_en')} ILIKE :searchTerm ESCAPE '\\' OR ${normalizeArabicSearchSql('governorate.name_ar')} ILIKE :searchTerm ESCAPE '\\')`,
         { searchTerm },
       )
       .getMany();

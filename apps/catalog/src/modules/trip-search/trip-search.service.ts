@@ -152,13 +152,15 @@ export class TripSearchService {
       );
     }
 
-    const candidates = await this.loadCandidates(search.query);
+    const cacheEpoch = await this.cache.getEpoch("trip-search");
+    const candidates = await this.loadCandidates(search.query, cacheEpoch);
     const openCandidates = candidates
       .filter((candidate) => this.matchesFilters(candidate, search))
       .filter((candidate) => this.isOnSale(candidate, Date.now()));
     const availability = await this.getAvailability(
       openCandidates,
       search.query,
+      cacheEpoch,
     );
 
     const trips = openCandidates
@@ -339,9 +341,11 @@ export class TripSearchService {
 
   private async loadCandidates(
     query: TripSearchQuery,
+    epoch: number | null,
   ): Promise<TripSearchCandidate[]> {
     const key = [
       "catalog:trip-search:v1",
+      epoch ?? "uncached",
       query.departureDate,
       query.originStationId,
       query.destinationStationId,
@@ -350,12 +354,14 @@ export class TripSearchService {
     ].join(":");
 
     try {
-      const cached = await this.cache.get<unknown>(key);
-      if (Array.isArray(cached) && cached.every(isTripSearchCandidate)) {
-        return cached;
-      }
-      if (cached !== null) {
-        this.logger.warn(`Ignoring invalid trip-search cache value for ${key}`);
+      if (epoch !== null) {
+        const cached = await this.cache.get<unknown>(key);
+        if (Array.isArray(cached) && cached.every(isTripSearchCandidate)) {
+          return cached;
+        }
+        if (cached !== null) {
+          this.logger.warn(`Ignoring invalid trip-search cache value for ${key}`);
+        }
       }
     } catch (error) {
       this.logger.warn(
@@ -371,7 +377,9 @@ export class TripSearchService {
     try {
       const candidates = await loading;
       try {
-        await this.cache.set(key, candidates, TRIP_SEARCH_CACHE_TTL_SECONDS);
+        if (epoch !== null) {
+          await this.cache.set(key, candidates, TRIP_SEARCH_CACHE_TTL_SECONDS);
+        }
       } catch (error) {
         this.logger.warn(
           `Trip-search cache write failed: ${error instanceof Error ? error.message : String(error)}`,
@@ -386,22 +394,28 @@ export class TripSearchService {
   private async getAvailability(
     candidates: TripSearchCandidate[],
     query: TripSearchQuery,
+    epoch: number | null,
   ): Promise<Map<string, number>> {
     const availability = new Map<string, number>();
     const uncached: TripSearchCandidate[] = [];
 
     for (const candidate of candidates) {
-      const key = this.availabilityCacheKey(candidate, query);
+      const key =
+        epoch === null
+          ? null
+          : this.availabilityCacheKey(candidate, query, epoch);
       try {
-        const cached = await this.cache.get<unknown>(key);
-        if (isSeatCount(cached)) {
-          availability.set(candidate.tripId, cached);
-          continue;
-        }
-        if (cached !== null) {
-          this.logger.warn(
-            `Ignoring invalid availability cache value for ${key}`,
-          );
+        if (key !== null) {
+          const cached = await this.cache.get<unknown>(key);
+          if (isSeatCount(cached)) {
+            availability.set(candidate.tripId, cached);
+            continue;
+          }
+          if (cached !== null) {
+            this.logger.warn(
+              `Ignoring invalid availability cache value for ${key}`,
+            );
+          }
         }
       } catch (error) {
         this.logger.warn(
@@ -430,17 +444,19 @@ export class TripSearchService {
         });
       }
       availability.set(candidate.tripId, availableSeats);
-      const key = this.availabilityCacheKey(candidate, query);
-      try {
-        await this.cache.set(
-          key,
-          availableSeats,
-          TRIP_AVAILABILITY_CACHE_TTL_SECONDS,
-        );
-      } catch (error) {
-        this.logger.warn(
-          `Availability cache write failed: ${error instanceof Error ? error.message : String(error)}`,
-        );
+      if (epoch !== null) {
+        const key = this.availabilityCacheKey(candidate, query, epoch);
+        try {
+          await this.cache.set(
+            key,
+            availableSeats,
+            TRIP_AVAILABILITY_CACHE_TTL_SECONDS,
+          );
+        } catch (error) {
+          this.logger.warn(
+            `Availability cache write failed: ${error instanceof Error ? error.message : String(error)}`,
+          );
+        }
       }
     }
     return availability;
@@ -449,9 +465,11 @@ export class TripSearchService {
   private availabilityCacheKey(
     candidate: TripSearchCandidate,
     query: TripSearchQuery,
+    epoch: number,
   ): string {
     return [
       "catalog:trip-availability:v1",
+      epoch,
       candidate.tripId,
       query.seatClassId,
       query.originStationId,

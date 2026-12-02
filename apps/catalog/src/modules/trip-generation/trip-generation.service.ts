@@ -18,10 +18,7 @@ import {
   weekdayOf,
 } from './domain/policies/cairo-time';
 import {
-  validateCoaches,
-  validateFareMatrix,
-  validateStops,
-  validateWorkingDays,
+  validatePublishingInputs,
 } from './domain/policies/publishing-rules';
 import {
   CreateGeneratedTrip,
@@ -145,33 +142,12 @@ export class TripGenerationService {
     serviceDate: string,
     inputs: GenerationInputs,
   ): ResolvedGenerationStop[] {
-    const problems = [
-      ...validateWorkingDays(timetable.workingDays),
-      ...validateStops(inputs.stops),
-      ...validateCoaches(
-        inputs.coaches.map((coach) => ({
-          coachNumber: coach.coachNumber,
-          hasClass: !!coach.coachClass && !!coach.coachLayout,
-          seats: coach.coachLayout?.seats ?? [],
-        })),
-      ),
-    ];
-
-    if (!problems.length) {
-      problems.push(
-        ...validateFareMatrix(
-          inputs.stops.map((stop) => stop.stationId),
-          [
-            ...new Set(
-              inputs.coaches.flatMap((coach) =>
-                coach.coachClass ? [coach.coachClass.id] : [],
-              ),
-            ),
-          ],
-          inputs.fares,
-        ),
-      );
-    }
+    const problems = validatePublishingInputs(
+      timetable.workingDays,
+      inputs.stops,
+      inputs.coaches,
+      inputs.fares,
+    );
 
     if (problems.length) {
       throw new BadRequestException(

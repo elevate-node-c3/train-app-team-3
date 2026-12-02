@@ -20,6 +20,6 @@ import { VerifiedSearchGuard } from '../../common/guards/verified-search.guard';
     ],
     controllers: [AuthController],
     providers: [GatewayAuthGuard, VerifiedSearchGuard, RolesGuard],
-    exports: [GatewayAuthGuard, VerifiedSearchGuard],
+    exports: [GatewayAuthGuard, VerifiedSearchGuard, RolesGuard],
 })
 export class AuthModule { }

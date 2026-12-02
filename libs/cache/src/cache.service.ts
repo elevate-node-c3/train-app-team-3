@@ -123,7 +123,9 @@ export class CacheService implements OnModuleDestroy {
     command: () => Promise<T>,
   ): Promise<RedisResult<T>> {
     try {
-      return { ok: true, value: await command() };
+      const value = await command();
+      this.hasLoggedRedisFailure = false;
+      return { ok: true, value };
     } catch (error) {
       this.logRedisFailure(operation, error);
       return { ok: false };

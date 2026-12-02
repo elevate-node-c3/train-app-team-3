@@ -20,7 +20,7 @@
     "migration:run:catalog": "npm run typeorm -- migration:run -d apps/catalog/src/database/data-source.ts",
     "migration:revert:catalog": "npm run typeorm -- migration:revert -d apps/catalog/src/database/data-source.ts",
     "migration:show:catalog": "npm run typeorm -- migration:show -d apps/catalog/src/database/data-source.ts",
-    "migration:run:all": "npm run migration:run:all"
+    "migration:run:all": "npm run migration:run:catalog && npm run migration:run:identity"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.12.2",

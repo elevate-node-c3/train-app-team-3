@@ -6,6 +6,20 @@ describe("normalizeSearchTerm", () => {
     expect(normalizeSearchTerm("  North-123! ")).toBe("north");
   });
 
+  it("preserves multi-word names while collapsing repeated whitespace", () => {
+    expect(normalizeSearchTerm("  Sidi   Gaber  ", "en")).toBe("sidi gaber");
+    expect(normalizeSearchTerm("Kafr El Zayat", "en")).toBe("kafr el zayat");
+    expect(normalizeSearchTerm("Beni Suef", "en")).toBe("beni suef");
+    expect(normalizeSearchTerm("سيدي   جابر", "ar")).toBe("سيدي جابر");
+  });
+
+  it("normalizes a leading Arabic definite article and preserves LIKE characters", () => {
+    expect(normalizeSearchTerm("المنصورة", "ar")).toBe("منصوره");
+    expect(normalizeSearchTerm("  Sidi %_\\ Gaber ", "en")).toBe(
+      "sidi %_\\ gaber",
+    );
+  });
+
   it("normalizes Arabic letters and removes diacritics and punctuation", () => {
     expect(normalizeSearchTerm("مَحَطَّة!")).toBe("محطه");
   });
@@ -14,19 +28,6 @@ describe("normalizeSearchTerm", () => {
     expect(normalizeSearchTerm("أإآٱ")).toBe("اااا");
     expect(normalizeSearchTerm("ة")).toBe(normalizeSearchTerm("ه"));
     expect(normalizeSearchTerm("ى")).toBe(normalizeSearchTerm("ي"));
-  });
-
-  it("rejects searches containing more than one word", () => {
-    try {
-      normalizeSearchTerm("north station", "en");
-      throw new Error("Expected multi-word search to throw");
-    } catch (error) {
-      expect(error).toBeInstanceOf(RpcException);
-      expect((error as RpcException).getError()).toMatchObject({
-        code: 3,
-        message: "Search term must contain a single word.",
-      });
-    }
   });
 
   it("rejects values with no remaining Arabic or English letters", () => {
@@ -42,14 +43,4 @@ describe("normalizeSearchTerm", () => {
     }
   });
 
-  it("localizes invalid search messages using the request language", () => {
-    try {
-      normalizeSearchTerm("محطة قطار", "ar");
-      throw new Error("Expected multi-word search to throw");
-    } catch (error) {
-      expect((error as RpcException).getError()).toMatchObject({
-        message: "يجب أن تتكون عبارة البحث من كلمة واحدة.",
-      });
-    }
-  });
 });

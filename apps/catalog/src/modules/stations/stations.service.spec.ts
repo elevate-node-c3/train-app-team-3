@@ -47,13 +47,9 @@ describe("StationsService search", () => {
     expect(cache.set).not.toHaveBeenCalled();
   });
 
-  it("rejects multiple words before searching", async () => {
-    await expect(service.findByName("north station")).rejects.toMatchObject({
-      error: {
-        message: "Search term must contain a single word.",
-      },
-    });
+  it("searches multi-word station names", async () => {
+    await service.findByName("  Sidi   Gaber ");
 
-    expect(repository.findByName).not.toHaveBeenCalled();
+    expect(repository.findByName).toHaveBeenCalledWith("sidi gaber");
   });
 });

@@ -14,6 +14,7 @@ import { ClientGrpc } from "@nestjs/microservices";
 import { toCatalogGrpcMessage } from "libs/contracts/src/catalog-message.mapper";
 import { CreateCityDto, UpdateCityDto } from "../dtos/city.dto";
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
+import { Roles } from "../../../common/decorators/roles.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
 
@@ -41,6 +42,7 @@ export class CitiesController implements OnModuleInit {
   }
 
   @Post()
+  @Roles("operator")
   create(@Body() dto: CreateCityDto) {
     return this.catalogService.createCity(this.toGrpcRequest(dto));
   }
@@ -56,6 +58,7 @@ export class CitiesController implements OnModuleInit {
   }
 
   @Patch(":id")
+  @Roles("operator")
   update(@Param("id") id: string, @Body() dto: UpdateCityDto) {
     return this.catalogService.updateCity(this.toGrpcRequest({ id, ...dto }));
   }

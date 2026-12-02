@@ -13,6 +13,8 @@ import { TimetableMapper } from '../mapper/timetable.mapper';
 import { CreateTimetableDto } from '../../application/dtos/create-timetable.dto';
 import { UpdateTimetableDto } from '../../application/dtos/update-timetable.dto';
 import { loadPublishingInputs } from '../../../trip-generation/infrastructure/persistence/queries/publishing-inputs';
+import { TripGenerationMapper } from '../../../trip-generation/infrastructure/mappers/trip-generation.mapper';
+import { validatePublishingInputs } from '../../../trip-generation/domain/policies/publishing-rules';
 import { CorrelationContext } from 'libs/observability/src/correlation-context';
 
 @Injectable()
@@ -94,7 +96,23 @@ export class TypeOrmTimetableRepository implements TimetableRepository {
         relations: { train: true },
       });
       if (!withTrain) throw new NotFoundException('Timetable not found');
-      await loadPublishingInputs(manager, withTrain);
+      const loadedInputs = await loadPublishingInputs(manager, withTrain);
+      const inputs = TripGenerationMapper.toInputs(
+        loadedInputs.stops,
+        loadedInputs.coaches,
+        loadedInputs.fares,
+      );
+      const problems = validatePublishingInputs(
+        withTrain.workingDays,
+        inputs.stops,
+        inputs.coaches,
+        inputs.fares,
+      );
+      if (problems.length) {
+        throw new BadRequestException(
+          `Timetable ${id} cannot be published: ${problems.slice(0, 10).join('; ')}`,
+        );
+      }
 
       const version = timetable.version + 1;
       const publishedAt = new Date();

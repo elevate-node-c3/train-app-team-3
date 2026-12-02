@@ -19,10 +19,9 @@ import { toCatalogGrpcMessage } from "libs/contracts/src/catalog-message.mapper"
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { VerifiedSearchGuard } from "../../../common/guards/verified-search.guard";
+import { CATALOG_GRPC_DEADLINE_MS } from "../../../clients/catalog/catalog-client.module";
 import { SearchTripsDto } from "../dtos/trip-search.dto";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
-
-const CATALOG_SEARCH_DEADLINE_MS = 5_000;
 
 @Controller("trips")
 @Authenticated()
@@ -74,7 +73,7 @@ export class TripSearchController implements OnModuleInit {
             ...this.toGrpcRequest(dto),
             language: this.getSearchLanguage(acceptLanguage),
           })
-          .pipe(timeout({ first: CATALOG_SEARCH_DEADLINE_MS })),
+            .pipe(timeout({ first: CATALOG_GRPC_DEADLINE_MS })),
       );
     } catch (error) {
       if (
@@ -82,7 +81,8 @@ export class TripSearchController implements OnModuleInit {
         (typeof error === "object" &&
           error !== null &&
           "code" in error &&
-          error.code === status.UNAVAILABLE)
+            (error.code === status.UNAVAILABLE ||
+              error.code === status.DEADLINE_EXCEEDED))
       ) {
         throw new ServiceUnavailableException({
           code: "SEARCH_UNAVAILABLE",

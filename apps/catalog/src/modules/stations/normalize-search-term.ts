@@ -14,23 +14,23 @@ export function normalizeSearchTerm(
   value: string,
   language: CatalogLanguage = "ar",
 ): string {
-  const trimmed = normalizeArabicSearchText(value).trim();
-  if (trimmed.split(/\s+/).filter(Boolean).length > 1) {
-    throw new RpcException({
-      code: status.INVALID_ARGUMENT,
-      message:
-        language === "ar"
-          ? "يجب أن تتكون عبارة البحث من كلمة واحدة."
-          : "Search term must contain a single word.",
-    });
-  }
-
-  const normalized = Array.from(trimmed)
-    .filter(isAllowedSearchLetter)
+  const normalized = Array.from(
+    normalizeArabicSearchText(value).trim().replace(/\s+/g, " "),
+  )
+    .filter(
+      (character) =>
+        character === " " ||
+        character === "%" ||
+        character === "_" ||
+        character === "\\" ||
+        isAllowedSearchLetter(character),
+    )
     .join("")
-    .toLowerCase();
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/^ال(?=\p{Script=Arabic})/u, "");
 
-  if (!normalized) {
+  if (!Array.from(normalized).some(isAllowedSearchLetter)) {
     throw new RpcException({
       code: status.INVALID_ARGUMENT,
       message:

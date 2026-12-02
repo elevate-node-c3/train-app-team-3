@@ -4,6 +4,8 @@ type ArabicSearchColumn =
   | "station.name_en"
   | "station.name_ar"
   | "station.alternativeNames"
+  | "city.name_en"
+  | "city.name_ar"
   | "governorate.name_en"
   | "governorate.name_ar";
 

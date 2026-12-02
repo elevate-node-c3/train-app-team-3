@@ -50,6 +50,23 @@ describe("CacheService", () => {
     warn.mockRestore();
   });
 
+  it("logs a later outage again after Redis recovers", async () => {
+    const warn = jest
+      .spyOn(Logger.prototype, "warn")
+      .mockImplementation(() => undefined);
+    redis.get
+      .mockRejectedValueOnce(new Error("Redis unavailable"))
+      .mockResolvedValueOnce("value")
+      .mockRejectedValueOnce(new Error("Redis unavailable"));
+
+    await expect(service.get("key")).resolves.toBeNull();
+    await expect(service.get("key")).resolves.toBe("value");
+    await expect(service.get("key")).resolves.toBeNull();
+    expect(warn).toHaveBeenCalledTimes(2);
+
+    warn.mockRestore();
+  });
+
   it("distinguishes an unset epoch from a Redis failure", async () => {
     redis.get.mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("offline"));
 

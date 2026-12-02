@@ -17,6 +17,7 @@ import {
   UpdateGovernorateDto,
 } from "../dtos/governorate.dto";
 import { Authenticated } from "../../../common/decorators/authenticated.decorator";
+import { Roles } from "../../../common/decorators/roles.decorator";
 import { withCorrelationMetadata } from "../../../common/observability/correlation-metadata";
 import { CatalogServiceClient } from "@app/contracts/generated/catalog/methods.grpc.interfaces";
 
@@ -45,6 +46,7 @@ export class GovernoratesController implements OnModuleInit {
   }
 
   @Post()
+  @Roles("operator")
   create(@Body() dto: CreateGovernorateDto) {
     return this.catalogService.createGovernorate(this.toGrpcRequest(dto));
   }
@@ -60,6 +62,7 @@ export class GovernoratesController implements OnModuleInit {
   }
 
   @Patch(":id")
+  @Roles("operator")
   update(@Param("id") id: string, @Body() dto: UpdateGovernorateDto) {
     return this.catalogService.updateGovernorate(
       this.toGrpcRequest({ id, ...dto }),

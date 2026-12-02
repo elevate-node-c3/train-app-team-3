@@ -41,7 +41,7 @@ describe('TripSearchService', () => {
   let service: TripSearchService;
   let repository: jest.Mocked<TripSearchRepository>;
   let availabilityProvider: jest.Mocked<TripAvailabilityProvider>;
-  let cache: jest.Mocked<Pick<CacheService, 'get' | 'set'>>;
+  let cache: jest.Mocked<Pick<CacheService, 'get' | 'set' | 'getEpoch'>>;
 
   const request = (
     overrides: Partial<SearchTripsRequest> = {},
@@ -77,6 +77,7 @@ describe('TripSearchService', () => {
     cache = {
       get: jest.fn().mockResolvedValue(null),
       set: jest.fn().mockResolvedValue('OK'),
+      getEpoch: jest.fn().mockResolvedValue(0),
     };
     service = new TripSearchService(
       repository,
@@ -159,5 +160,37 @@ describe('TripSearchService', () => {
       '2025-11-22',
       '2025-11-23',
     ]);
+  });
+
+  it('uses the trip-search epoch in candidate and availability cache keys', async () => {
+    repository.findCandidates.mockResolvedValue([candidate('epoch-trip')]);
+    availabilityProvider.getAvailability.mockResolvedValue(
+      new Map([['epoch-trip', 2]]),
+    );
+    cache.getEpoch.mockResolvedValue(7);
+
+    await service.search(request());
+
+    expect(cache.get).toHaveBeenCalledWith(
+      expect.stringContaining('catalog:trip-search:v1:7:'),
+    );
+    expect(cache.get).toHaveBeenCalledWith(
+      expect.stringContaining('catalog:trip-availability:v1:7:'),
+    );
+  });
+
+  it('bypasses trip-search caches when the epoch is unavailable', async () => {
+    repository.findCandidates.mockResolvedValue([candidate('uncached-trip')]);
+    availabilityProvider.getAvailability.mockResolvedValue(
+      new Map([['uncached-trip', 2]]),
+    );
+    cache.getEpoch.mockResolvedValue(null);
+
+    await service.search(request());
+
+    expect(cache.get).not.toHaveBeenCalled();
+    expect(cache.set).not.toHaveBeenCalled();
+    expect(repository.findCandidates).toHaveBeenCalledTimes(1);
+    expect(availabilityProvider.getAvailability).toHaveBeenCalledTimes(1);
   });
 });

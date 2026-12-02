@@ -1,7 +1,8 @@
-import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { TrainOrmEntity } from "../../../train/infrastructure/entities/train.typeorm.entity";
 import { CoachLayout } from "../../../coachLayout/infrastructure/entities/coach-layout.typeorm.entity";
 import { CoachClassOrmEntity } from "../../../coachClass/infrastructure/entities/coach-class.typeorm.entity";
+import { TripCoach } from "../../../trip-coach/infrastructure/entities/trip-coach.typeorm.entity";
 
 
 @Entity()
@@ -28,6 +29,9 @@ export class CoachOrmEntity{
   @ManyToOne(() => CoachLayout, (coachLayout) => coachLayout.coaches)
   @JoinColumn({ name: 'coachLayout_id' })
   coachLayout!: CoachLayout;
+
+  @OneToMany(() => TripCoach, (tripCoach) => tripCoach.coach)
+  tripCoaches!: TripCoach[];
 
 
   @CreateDateColumn()

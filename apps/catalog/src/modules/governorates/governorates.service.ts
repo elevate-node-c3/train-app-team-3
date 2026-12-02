@@ -14,6 +14,7 @@ import {
   GOVERNORATE_REPOSITORY,
   GovernorateRepository,
 } from './domain/repositories/governorate.repository';
+import { normalizeArabicSearchText } from '../../grpc/arabic-search-normalization';
 
 @Injectable()
 export class GovernoratesService {
@@ -28,7 +29,7 @@ export class GovernoratesService {
   }
 
   private normalizeName(name: string) {
-    return name.trim().toLowerCase();
+    return normalizeArabicSearchText(name).trim();
   }
 
   private async invalidateCache(id?: string) {
@@ -37,7 +38,7 @@ export class GovernoratesService {
     }
 
     await this.cache.del('governorates:all');
-    await this.cache.delByPattern('governorates:search:*');
+    await this.cache.bumpEpoch('governorates:search');
   }
 
   async create(data: CreateGovernorateDto) {
@@ -88,17 +89,24 @@ export class GovernoratesService {
 
   async findByName(name: string) {
     const normalizedName = this.normalizeName(name);
-    const key = `governorates:search:${normalizedName}`;
+    const epoch = await this.cache.getEpoch('governorates:search');
+    const key =
+      epoch === null
+        ? null
+        : `governorates:search:${epoch}:${normalizedName}`;
 
-    const cachedGovernorate = await this.cache.get<Governorate>(key);
-
-    if (cachedGovernorate) {
-      return cachedGovernorate;
+    if (key) {
+      const cachedGovernorate = await this.cache.get<Governorate>(key);
+      if (cachedGovernorate) {
+        return cachedGovernorate;
+      }
     }
 
     const governorate = await this.repo.findByName(normalizedName);
 
-    await this.cache.set(key, JSON.stringify(governorate), 300);
+    if (key) {
+      await this.cache.set(key, JSON.stringify(governorate), 300);
+    }
 
     return governorate;
   }

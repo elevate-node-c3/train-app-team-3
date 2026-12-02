@@ -1,6 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, UpdateDateColumn , CreateDateColumn, ManyToOne , JoinColumn, OneToMany  } from 'typeorm';
 import { CityOrmEntity } from '../../../cities/infrastructure/entities/city.typeorm.entity';
 import { TimeTableStopOrmEntity } from '../../../timetableStops/infrastructure/entities/timetable-stop.typeorm.entity';
+import { DatedTripStop } from '../../../dated-trip-stop/infrastructure/entities/dated-trip-stop.typeorm.entity';
+import { Fare } from '../../../fare/infrastructure/entities/fare.typeorm.entity';
 
 @Entity('station')
 export class StationOrmEntity{
@@ -34,6 +36,15 @@ export class StationOrmEntity{
 
   @OneToMany(() => TimeTableStopOrmEntity, (timeTableStop) => timeTableStop.station)
   timeTableStops!: TimeTableStopOrmEntity[];
+
+  @OneToMany(() => DatedTripStop, (stop) => stop.station)
+  datedTripStops!: DatedTripStop[];
+
+  @OneToMany(() => Fare, (fare) => fare.originStation)
+  faresAsOrigin!: Fare[];
+
+  @OneToMany(() => Fare, (fare) => fare.destinationStation)
+  faresAsDestination!: Fare[];
 
 
   @Column({type:'simple-array' , nullable:true})

@@ -63,60 +63,34 @@ export class TypeOrmTripSearchRepository implements TripSearchRepositoryPort {
     destinationStationId: string,
     trainNumber?: number,
   ): Promise<boolean> {
-    const stopRepository = this.dataSource.getRepository(DatedTripStop);
-    const originStopsQuery = stopRepository
+    const routeQuery = this.dataSource
+      .getRepository(DatedTripStop)
       .createQueryBuilder('originStop')
-      .innerJoinAndSelect('originStop.datedTrip', 'trip')
-      .innerJoin('trip.train', 'train')
+      .innerJoin('originStop.datedTrip', 'trip')
       .innerJoin('originStop.station', 'originStation')
+      .innerJoin(
+        'trip.stops',
+        'destinationStop',
+        'destinationStop.position > originStop.position',
+      )
+      .innerJoin('destinationStop.station', 'destinationStation')
       .where('originStation.id = :originStationId', { originStationId })
       .andWhere('originStop.departureAt IS NOT NULL')
+      .andWhere('destinationStation.id = :destinationStationId', {
+        destinationStationId,
+      })
+      .andWhere('destinationStop.arrivalAt IS NOT NULL')
       .andWhere('trip.status = :status', {
         status: DatedTripStatus.PUBLISHED,
       });
 
     if (trainNumber !== undefined) {
-      originStopsQuery.andWhere('train.number = :trainNumber', {
-        trainNumber,
-      });
+      routeQuery
+        .innerJoin('trip.train', 'train')
+        .andWhere('train.number = :trainNumber', { trainNumber });
     }
 
-    const originStops = await originStopsQuery.getMany();
-    const tripIds = [...new Set(originStops.map((stop) => stop.datedTrip.id))];
-    if (tripIds.length === 0) return false;
-
-    const stops = await stopRepository
-      .createQueryBuilder('tripStop')
-      .innerJoinAndSelect('tripStop.datedTrip', 'trip')
-      .innerJoinAndSelect('tripStop.station', 'station')
-      .where('trip.id IN (:...tripIds)', { tripIds })
-      .andWhere('trip.status = :status', {
-        status: DatedTripStatus.PUBLISHED,
-      })
-      .orderBy('trip.id', 'ASC')
-      .addOrderBy('tripStop.position', 'ASC')
-      .getMany();
-
-    const stopsByTrip = new Map<string, DatedTripStop[]>();
-    for (const stop of stops) {
-      const tripStops = stopsByTrip.get(stop.datedTrip.id) ?? [];
-      tripStops.push(stop);
-      stopsByTrip.set(stop.datedTrip.id, tripStops);
-    }
-
-    return [...stopsByTrip.values()].some((tripStops) =>
-      tripStops.some(
-        (origin, originIndex) =>
-          origin.station.id === originStationId &&
-          tripStops
-            .slice(originIndex + 1)
-            .some(
-              (destination) =>
-                destination.station.id === destinationStationId &&
-                destination.arrivalAt !== null,
-            ),
-      ),
-    );
+    return routeQuery.getExists();
   }
 
   async findCandidates(
@@ -179,6 +153,8 @@ export class TypeOrmTripSearchRepository implements TripSearchRepositoryPort {
         ),
       ),
     ];
+    if (trainIds.length === 0) return [];
+
     const fares = await this.dataSource
       .getRepository(Fare)
       .createQueryBuilder('fare')

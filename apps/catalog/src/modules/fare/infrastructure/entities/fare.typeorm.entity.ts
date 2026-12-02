@@ -34,19 +34,31 @@ export class Fare {
   @Column({ type: 'timestamptz', default: () => 'now()' })
   effectiveFrom!: Date;
 
-  @ManyToOne(() => TrainOrmEntity, { nullable: false })
+  @ManyToOne(() => TrainOrmEntity, (train) => train.fares, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'train_id' })
   train!: TrainOrmEntity;
 
-  @ManyToOne(() => CoachClassOrmEntity, { nullable: false })
+  @ManyToOne(() => CoachClassOrmEntity, (coachClass) => coachClass.fares, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'train_class_id' })
   coachClass!: CoachClassOrmEntity;
 
-  @ManyToOne(() => StationOrmEntity, { nullable: false })
+  @ManyToOne(() => StationOrmEntity, (station) => station.faresAsOrigin, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'origin_station_id' })
   originStation!: StationOrmEntity;
 
-  @ManyToOne(() => StationOrmEntity, { nullable: false })
+  @ManyToOne(() => StationOrmEntity, (station) => station.faresAsDestination, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'destination_station_id' })
   destinationStation!: StationOrmEntity;
 

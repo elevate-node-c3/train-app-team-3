@@ -1,4 +1,4 @@
-import { Injectable, Inject, OnModuleDestroy } from "@nestjs/common";
+import { Injectable, Inject, Logger, OnModuleDestroy } from "@nestjs/common";
 import Redis from "ioredis";
 
 export type CacheValue =
@@ -9,12 +9,24 @@ export type CacheValue =
   | unknown[]
   | null;
 
+type RedisResult<T> = { ok: true; value: T } | { ok: false };
+
+const TTL_JITTER_RATIO = 0.1;
+
 @Injectable()
 export class CacheService implements OnModuleDestroy {
+  private readonly logger = new Logger(CacheService.name);
+  private hasLoggedRedisFailure = false;
+
   constructor(@Inject("REDIS_CLIENT") private readonly redis: Redis) {}
 
   async get<T = string | null>(key: string): Promise<T | null> {
-    const rawValue = await this.redis.get(key);
+    const result = await this.runRedis("get", () => this.redis.get(key));
+    if (!result.ok) {
+      return null;
+    }
+
+    const rawValue = result.value;
     if (rawValue === null) {
       return null;
     }
@@ -29,50 +41,69 @@ export class CacheService implements OnModuleDestroy {
   async set(
     key: string,
     value: CacheValue,
-    ttlSeconds?: number,
-  ): Promise<"OK"> {
-    const stringValue =
-      typeof value === "string" ? value : JSON.stringify(value ?? "");
-
-    if (typeof ttlSeconds === "number" && ttlSeconds >= 0) {
-      return this.redis.set(
-        key,
-        stringValue,
-        "EX",
-        Math.max(1, Math.ceil(ttlSeconds)),
-      );
+    ttlSeconds: number,
+  ): Promise<"OK" | null> {
+    if (!Number.isFinite(ttlSeconds) || ttlSeconds <= 0) {
+      throw new RangeError("Cache TTL must be a positive finite number.");
     }
 
-    return this.redis.set(key, stringValue);
+    const stringValue =
+      typeof value === "string" ? value : JSON.stringify(value ?? "");
+    const jitteredTtl = Math.max(
+      1,
+      Math.ceil(
+        ttlSeconds *
+          (1 - TTL_JITTER_RATIO + Math.random() * 2 * TTL_JITTER_RATIO),
+      ),
+    );
+
+    const result = await this.runRedis("set", () =>
+      this.redis.set(key, stringValue, "EX", jitteredTtl),
+    );
+
+    return result.ok ? result.value : null;
   }
 
-  async del(key: string): Promise<number> {
-    return this.redis.del(key);
+  async del(key: string): Promise<number | null> {
+    const result = await this.runRedis("delete", () => this.redis.del(key));
+    return result.ok ? result.value : null;
   }
 
-  async delByPattern(pattern: string): Promise<number> {
-    let cursor = '0';
-    let deleted = 0;
+  async getEpoch(namespace: string): Promise<number | null> {
+    const result = await this.runRedis("read epoch", () =>
+      this.redis.get(this.epochKey(namespace)),
+    );
+    if (!result.ok) {
+      return null;
+    }
 
-    do {
-      const [nextCursor, keys] = await this.redis.scan(
-        cursor,
-        'MATCH',
-        pattern,
-        'COUNT',
-        100,
-      );
-      if (keys.length > 0) {
-        deleted += await this.redis.del(...keys);
-      }
-      cursor = nextCursor;
-    } while (cursor !== '0');
+    if (result.value === null) {
+      return 0;
+    }
 
-    return deleted;
+    const epoch = Number(result.value);
+    if (!Number.isSafeInteger(epoch) || epoch < 0) {
+      this.logRedisFailure("read epoch", "invalid epoch value");
+      return null;
+    }
+
+    return epoch;
   }
 
-  async getTTL(key: string): Promise<number> {
-    const ttlSeconds = await this.redis.ttl(key);
+  async bumpEpoch(namespace: string): Promise<number | null> {
+    const result = await this.runRedis("increment epoch", () =>
+      this.redis.incr(this.epochKey(namespace)),
+    );
+    return result.ok ? result.value : null;
+  }
+
+  async getTTL(key: string): Promise<number | null> {
+    const result = await this.runRedis("read TTL", () => this.redis.ttl(key));
+    if (!result.ok) {
+      return null;
+    }
+
+    const ttlSeconds = result.value;
     if (ttlSeconds <= 0) {
       return 0;
     }
@@ -81,5 +112,33 @@ export class CacheService implements OnModuleDestroy {
 
   onModuleDestroy() {
     this.redis.disconnect();
+  }
+
+  private epochKey(namespace: string): string {
+    return `cache:epoch:${namespace}`;
+  }
+
+  private async runRedis<T>(
+    operation: string,
+    command: () => Promise<T>,
+  ): Promise<RedisResult<T>> {
+    try {
+      return { ok: true, value: await command() };
+    } catch (error) {
+      this.logRedisFailure(operation, error);
+      return { ok: false };
+    }
+  }
+
+  private logRedisFailure(operation: string, error: unknown): void {
+    if (this.hasLoggedRedisFailure) {
+      return;
+    }
+
+    this.hasLoggedRedisFailure = true;
+    const detail = error instanceof Error ? error.message : String(error);
+    this.logger.warn(
+      `Redis cache degraded; bypassing cache after ${operation} failure: ${detail}`,
+    );
   }
 }

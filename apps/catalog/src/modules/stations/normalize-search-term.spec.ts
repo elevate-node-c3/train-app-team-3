@@ -6,13 +6,19 @@ describe("normalizeSearchTerm", () => {
     expect(normalizeSearchTerm("  North-123! ")).toBe("north");
   });
 
-  it("keeps Arabic letters and removes diacritics and punctuation", () => {
-    expect(normalizeSearchTerm("مَحَطَّة!")).toBe("محطة");
+  it("normalizes Arabic letters and removes diacritics and punctuation", () => {
+    expect(normalizeSearchTerm("مَحَطَّة!")).toBe("محطه");
+  });
+
+  it("maps Arabic letter variants to the same canonical characters", () => {
+    expect(normalizeSearchTerm("أإآٱ")).toBe("اااا");
+    expect(normalizeSearchTerm("ة")).toBe(normalizeSearchTerm("ه"));
+    expect(normalizeSearchTerm("ى")).toBe(normalizeSearchTerm("ي"));
   });
 
   it("rejects searches containing more than one word", () => {
     try {
-      normalizeSearchTerm("north station");
+      normalizeSearchTerm("north station", "en");
       throw new Error("Expected multi-word search to throw");
     } catch (error) {
       expect(error).toBeInstanceOf(RpcException);
@@ -25,7 +31,7 @@ describe("normalizeSearchTerm", () => {
 
   it("rejects values with no remaining Arabic or English letters", () => {
     try {
-      normalizeSearchTerm("123!?");
+      normalizeSearchTerm("123!?", "en");
       throw new Error("Expected empty normalized search to throw");
     } catch (error) {
       expect(error).toBeInstanceOf(RpcException);

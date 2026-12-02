@@ -34,7 +34,7 @@ export class StationsService {
     }
 
     await this.cache.del('station:grouped');
-    await this.cache.delByPattern('station:search:*');
+    await this.cache.bumpEpoch('station:search');
   }
 
   async updateStatus(id: string, status: boolean) {
@@ -115,14 +115,20 @@ export class StationsService {
 
   async findByName(name: string, language: CatalogLanguage = 'en') {
     const normalizedName = normalizeSearchTerm(name, language);
-    const key = `station:search:${normalizedName}`;
+    const epoch = await this.cache.getEpoch('station:search');
+    const key =
+      epoch === null ? null : `station:search:${epoch}:${normalizedName}`;
 
-    const cachedStations = await this.cache.get<Station[]>(key);
-    if (cachedStations) return cachedStations;
+    if (key) {
+      const cachedStations = await this.cache.get<Station[]>(key);
+      if (cachedStations) return cachedStations;
+    }
 
     const station = await this.repo.findByName(normalizedName);
 
-    await this.cache.set(key, JSON.stringify(station), 300);
+    if (key) {
+      await this.cache.set(key, JSON.stringify(station), 300);
+    }
 
     return station;
   }

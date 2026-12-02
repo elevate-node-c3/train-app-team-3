@@ -198,9 +198,9 @@ export class TripSearchService {
   }
 
   private normalizeRequest(request: SearchTripsRequest): NormalizedSearch {
-    const language = request.language ?? "en";
+    const language = request.language ?? "ar";
     if (language !== "ar" && language !== "en") {
-      throw invalidField("language", "must be either en or ar", "en");
+      throw invalidField("language", "must be either en or ar", "ar");
     }
 
     const requiredFields = [

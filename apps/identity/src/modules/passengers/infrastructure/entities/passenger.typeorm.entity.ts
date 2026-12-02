@@ -33,7 +33,7 @@ export class PassengerOrmEntity {
   @Column({ type: "uuid" })
   userId!: string;
 
-  @ManyToOne(() => UserOrmEntity, {
+  @ManyToOne(() => UserOrmEntity, (user) => user.passengers, {
     nullable: false,
     onDelete: "CASCADE",
   })

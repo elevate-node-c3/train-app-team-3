@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Station } from '../../domain/entities/station.entity';
 import {
   GroupedStations,
@@ -8,6 +8,7 @@ import {
 } from '../../domain/repositories/station.repository';
 import { StationOrmEntity } from '../entities/stations.typeorm.entity';
 import { StationMapper } from '../mapper/station.mapper';
+import { normalizeArabicSearchSql } from '../../../../grpc/arabic-search-normalization';
 
 @Injectable()
 export class TypeOrmStationRepository implements StationRepository {
@@ -33,10 +34,16 @@ export class TypeOrmStationRepository implements StationRepository {
 
   async findByName(name: string): Promise<Station[]> {
     const searchTerm = `%${name}%`;
-    const stations = await this.repository.find({
-      where: [{ name_en: ILike(searchTerm) }, { name_ar: ILike(searchTerm) }],
-      relations: { city: { governorate: true } },
-    });
+    const stations = await this.repository
+      .createQueryBuilder('station')
+      .leftJoinAndSelect('station.city', 'city')
+      .leftJoinAndSelect('city.governorate', 'governorate')
+      .where('station.isActive = :isActive', { isActive: true })
+      .andWhere(
+        `(${normalizeArabicSearchSql('station.name_en')} ILIKE :searchTerm OR ${normalizeArabicSearchSql('station.name_ar')} ILIKE :searchTerm OR ${normalizeArabicSearchSql('station.alternativeNames')} ILIKE :searchTerm)`,
+        { searchTerm },
+      )
+      .getMany();
     return stations.map(StationMapper.toDomain);
   }
 

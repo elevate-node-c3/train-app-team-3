@@ -11,6 +11,8 @@ import {
 import { CoachOrmEntity } from "../../../coach/infrastructure/entities/coach.typeorm.entity";
 import { TimetableOrmEntity } from "../../../timetable/infrastructure/entities/timetable.typeorm.entity";
 import { TypeOfTrainOrmEntity } from "../../../trainType/infrastructure/entities/train-type.typeorm.entity";
+import { DatedTrip } from "../../../datedTrip/infrastructure/entities/dated-trip.typeorm.entity";
+import { Fare } from "../../../fare/infrastructure/entities/fare.typeorm.entity";
 
 @Entity()
 export class TrainOrmEntity {
@@ -29,6 +31,12 @@ export class TrainOrmEntity {
 
   @OneToMany(() => CoachOrmEntity, (coach) => coach.train)
   coaches!: CoachOrmEntity[];
+
+  @OneToMany(() => DatedTrip, (datedTrip) => datedTrip.train)
+  datedTrips!: DatedTrip[];
+
+  @OneToMany(() => Fare, (fare) => fare.train)
+  fares!: Fare[];
 
   @CreateDateColumn()
   createdAt!: Date;

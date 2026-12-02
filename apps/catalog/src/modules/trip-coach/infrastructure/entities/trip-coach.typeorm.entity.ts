@@ -21,11 +21,14 @@ export class TripCoach {
   @Column({ type: 'int' })
   position!: number;
 
-  @ManyToOne(() => DatedTrip, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => DatedTrip, (trip) => trip.tripCoaches, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'dated_trip_id' })
   datedTrip!: DatedTrip;
 
-  @ManyToOne(() => CoachOrmEntity, { nullable: false })
+  @ManyToOne(() => CoachOrmEntity, (coach) => coach.tripCoaches, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'coach_id' })
   coach!: CoachOrmEntity;
 

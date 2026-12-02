@@ -1,6 +1,7 @@
 import { status } from "@grpc/grpc-js";
 import { RpcException } from "@nestjs/microservices";
 import { CatalogLanguage } from "../../grpc/grpc-language";
+import { normalizeArabicSearchText } from "../../grpc/arabic-search-normalization";
 
 function isAllowedSearchLetter(character: string): boolean {
   return (
@@ -13,7 +14,7 @@ export function normalizeSearchTerm(
   value: string,
   language: CatalogLanguage = "ar",
 ): string {
-  const trimmed = value.normalize("NFKC").trim();
+  const trimmed = normalizeArabicSearchText(value).trim();
   if (trimmed.split(/\s+/).filter(Boolean).length > 1) {
     throw new RpcException({
       code: status.INVALID_ARGUMENT,

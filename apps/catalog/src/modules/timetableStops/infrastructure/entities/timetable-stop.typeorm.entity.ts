@@ -1,9 +1,11 @@
-import { Column, CreateDateColumn, Entity, JoinColumn, ManyToOne, OneToMany, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
+import { Check, Column, CreateDateColumn, Entity, Index, JoinColumn, ManyToOne, PrimaryGeneratedColumn, UpdateDateColumn } from "typeorm";
 import { TimetableOrmEntity } from "../../../timetable/infrastructure/entities/timetable.typeorm.entity";
 import { StationOrmEntity } from "../../../stations/infrastructure/entities/stations.typeorm.entity";
 
 
 @Entity()
+@Index(['timeTable', 'stopOrder'], { unique: true })
+@Check('CHK_timetable_stop_order_positive', '"stopOrder" > 0')
 export class TimeTableStopOrmEntity{
 
   @PrimaryGeneratedColumn('uuid')
@@ -22,12 +24,18 @@ export class TimeTableStopOrmEntity{
   stopOrder!:number;
 
 
-  @ManyToOne(()=>TimetableOrmEntity , (timetable)=>timetable.timeTableStops)
+  @ManyToOne(()=>TimetableOrmEntity , (timetable)=>timetable.timeTableStops, {
+    nullable: false,
+    onDelete: 'CASCADE',
+  })
   @JoinColumn({name:'timetable_id'})
   timeTable!:TimetableOrmEntity;
 
 
-  @ManyToOne(()=>StationOrmEntity , (station)=>station.timeTableStops)
+  @ManyToOne(()=>StationOrmEntity , (station)=>station.timeTableStops, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({name:'station_Id'})
   station!:StationOrmEntity;
 

@@ -1,10 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 import { Governorate } from '../../domain/entities/governorate.entity';
 import { GovernorateRepository } from '../../domain/repositories/governorate.repository';
 import { GovernorateOrmEntity } from '../entities/governorates.typeorm.entity';
 import { GovernorateMapper } from '../mapper/governorate.mapper';
+import { normalizeArabicSearchSql } from '../../../../grpc/arabic-search-normalization';
 
 @Injectable()
 export class TypeOrmGovernorateRepository implements GovernorateRepository {
@@ -33,12 +34,13 @@ export class TypeOrmGovernorateRepository implements GovernorateRepository {
   }
 
   async findByName(name: string): Promise<Governorate | null> {
-    const governorate = await this.repository.findOne({
-      where: [
-        { name_ar: ILike(`%${name}%`) },
-        { name_en: ILike(`%${name}%`) },
-      ],
-    });
+    const governorate = await this.repository
+      .createQueryBuilder('governorate')
+      .where(
+        `${normalizeArabicSearchSql('governorate.name_ar')} ILIKE :searchTerm OR ${normalizeArabicSearchSql('governorate.name_en')} ILIKE :searchTerm`,
+        { searchTerm: `%${name}%` },
+      )
+      .getOne();
     return governorate ? GovernorateMapper.toDomain(governorate) : null;
   }
 }

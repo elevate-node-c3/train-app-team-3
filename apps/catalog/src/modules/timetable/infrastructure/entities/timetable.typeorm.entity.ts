@@ -10,6 +10,7 @@ import {
 } from "typeorm";
 import { TrainOrmEntity } from "../../../train/infrastructure/entities/train.typeorm.entity";
 import { TimeTableStopOrmEntity } from "../../../timetableStops/infrastructure/entities/timetable-stop.typeorm.entity";
+import { DatedTrip } from "../../../datedTrip/infrastructure/entities/dated-trip.typeorm.entity";
 
 @Entity()
 export class TimetableOrmEntity {
@@ -42,7 +43,10 @@ export class TimetableOrmEntity {
   @Column()
   train_Id!: string;
 
-  @ManyToOne(() => TrainOrmEntity, (train) => train.timeTables)
+  @ManyToOne(() => TrainOrmEntity, (train) => train.timeTables, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: "train_Id" })
   train!: TrainOrmEntity;
 
@@ -51,6 +55,9 @@ export class TimetableOrmEntity {
     (timetableStop) => timetableStop.timeTable,
   )
   timeTableStops!: TimeTableStopOrmEntity[];
+
+  @OneToMany(() => DatedTrip, (datedTrip) => datedTrip.timetable)
+  datedTrips!: DatedTrip[];
 
   @CreateDateColumn()
   createdAt!: Date;

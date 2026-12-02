@@ -45,11 +45,14 @@ export class DatedTripStop {
   @Column({ name: 'departure_date', type: 'date', nullable: true })
   departureDate!: string | null;
 
-  @ManyToOne(() => DatedTrip, { nullable: false, onDelete: 'CASCADE' })
+  @ManyToOne(() => DatedTrip, (trip) => trip.stops, { nullable: false, onDelete: 'CASCADE' })
   @JoinColumn({ name: 'dated_trip_id' })
   datedTrip!: DatedTrip;
 
-  @ManyToOne(() => StationOrmEntity, { nullable: false })
+  @ManyToOne(() => StationOrmEntity, (station) => station.datedTripStops, {
+    nullable: false,
+    onDelete: 'RESTRICT',
+  })
   @JoinColumn({ name: 'station_id' })
   station!: StationOrmEntity;
 

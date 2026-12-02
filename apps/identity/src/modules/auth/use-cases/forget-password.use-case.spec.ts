@@ -3,7 +3,6 @@ import { ClientProxy } from "@nestjs/microservices";
 import { of, throwError } from "rxjs";
 import { UsersService } from "../../users/users.service";
 import { ForgetPasswordUseCase } from "./forget-password.use-case";
-import { CorrelationContext } from "libs/observability/src/correlation-context";
 
 describe("ForgetPasswordUseCase", () => {
   const usersService = { findByEmail: jest.fn() };
@@ -21,18 +20,15 @@ describe("ForgetPasswordUseCase", () => {
   });
 
   it("publishes the generated OTP for an existing account", async () => {
-    const correlationId = "request-correlation-id";
     usersService.findByEmail.mockResolvedValue({
       id: "user-id",
       email: "traveler@example.com",
     });
     otpService.create.mockResolvedValue("123456");
 
-    await expect(
-      new CorrelationContext().run(correlationId, () =>
-        useCase.execute("traveler@example.com", "en"),
-      ),
-    ).resolves.toEqual({ success: true });
+    await expect(useCase.execute("traveler@example.com")).resolves.toEqual({
+      success: true,
+    });
     expect(usersService.findByEmail).toHaveBeenCalledWith(
       "traveler@example.com",
     );
@@ -45,12 +41,10 @@ describe("ForgetPasswordUseCase", () => {
       expect.objectContaining({
         type: "verification-code-issued",
         producer: "identity",
-        correlationId,
         payload: expect.objectContaining({
           email: "traveler@example.com",
           code: "123456",
           purpose: "password-reset",
-          language: "en",
         }),
       }),
     );

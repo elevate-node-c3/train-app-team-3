@@ -3,11 +3,8 @@ import {
   Column,
   PrimaryGeneratedColumn,
   CreateDateColumn,
-  OneToMany,
   UpdateDateColumn,
 } from "typeorm";
-import { PassengerOrmEntity } from "../../../passengers/infrastructure/entities/passenger.typeorm.entity";
-import { SessionOrmEntity } from "../../../auth/sessions/infastructure/entities/session.typeorm.entity";
 
 @Entity("users")
 export class UserOrmEntity {
@@ -43,12 +40,6 @@ export class UserOrmEntity {
 
   @Column({ default: false })
   isProfileCompleted!: boolean;
-
-  @OneToMany(() => PassengerOrmEntity, (passenger) => passenger.user)
-  passengers!: PassengerOrmEntity[];
-
-  @OneToMany(() => SessionOrmEntity, (session) => session.user)
-  sessions!: SessionOrmEntity[];
 
   @CreateDateColumn()
   createdAt!: Date;

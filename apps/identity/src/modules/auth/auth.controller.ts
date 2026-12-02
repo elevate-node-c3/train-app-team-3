@@ -50,7 +50,7 @@ export class AuthController {
   }
 
   @GrpcMethod("IdentityService", "CompleteProfile")
-  async completeProfile(data: CompleteProfileDto, metadata: Metadata) {
-    return this.authService.completeProfile(data, getAuthLanguage(metadata));
+  async completeProfile(data: CompleteProfileDto) {
+    return this.authService.completeProfile(data);
   }
 }

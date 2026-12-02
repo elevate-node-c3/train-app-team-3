@@ -13,8 +13,6 @@ import {
   OtpService,
 } from "../../../../../../libs/auth/otp/otp.service";
 import { UsersService } from "../../users/users.service";
-import { CorrelationContext } from "libs/observability/src/correlation-context";
-import { AuthLanguage } from "../../../i18n/grpc-language";
 
 @Injectable()
 export class ForgetPasswordUseCase {
@@ -24,10 +22,7 @@ export class ForgetPasswordUseCase {
     @Inject("RABBITMQ_CLIENT") private readonly eventBus: ClientProxy,
   ) {}
 
-  async execute(
-    email: string,
-    language: AuthLanguage = "ar",
-  ): Promise<{ success: boolean }> {
+  async execute(email: string): Promise<{ success: boolean }> {
     const user = await this.usersService.findByEmail(email);
 
     if (user) {
@@ -39,14 +34,12 @@ export class ForgetPasswordUseCase {
         type: VERIFICATION_CODE_ISSUED_EVENT_KEY,
         version: 1,
         occurredAt: now.toISOString(),
-        correlationId:
-          CorrelationContext.getCurrentCorrelationId() ?? eventId,
+        correlationId: eventId,
         producer: "identity",
         payload: {
           email: user.email,
           code,
           purpose: "password-reset",
-          language,
           expiresAt: new Date(
             now.getTime() + OTP_TTL_SECONDS * 1000,
           ).toISOString(),

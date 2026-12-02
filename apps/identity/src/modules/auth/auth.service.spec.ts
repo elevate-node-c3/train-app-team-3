@@ -94,7 +94,6 @@ describe("AuthService gRPC response contracts", () => {
     ).resolves.toEqual({ success: true });
     expect(forgetPasswordUseCase.execute).toHaveBeenCalledWith(
       "traveler@example.com",
-      "en",
     );
   });
 
@@ -136,21 +135,14 @@ describe("AuthService gRPC response contracts", () => {
     completeProfileUseCase.execute.mockResolvedValue(response);
 
     await expect(
-      service.completeProfile(
-        {
-          email: "traveler@example.com",
-          fullName: "Traveler Name",
-          nationalId: "national-id",
-          phone: "+201012345678",
-          profileType: "traveler",
-          nationality: "Example",
-        },
-        "en",
-      ),
+      service.completeProfile({
+        email: "traveler@example.com",
+        fullName: "Traveler Name",
+        nationalId: "national-id",
+        phone: "+201012345678",
+        profileType: "traveler",
+        nationality: "Example",
+      }),
     ).resolves.toEqual(response);
-    expect(completeProfileUseCase.execute).toHaveBeenCalledWith(
-      expect.any(Object),
-      "en",
-    );
   });
 });

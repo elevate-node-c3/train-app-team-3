@@ -64,20 +64,20 @@ describe("AuthController gRPC contract", () => {
     const request = { userId: "user-id", sessionId: "session-id" };
     authService.validateSession.mockResolvedValue({ active: true });
 
-    await expect(controller.validateSession(request, metadata)).resolves.toEqual({
+    await expect(controller.validateSession(request)).resolves.toEqual({
       active: true,
     });
     expect(authService.validateSession).toHaveBeenCalledWith(request);
   });
 
   it("returns OperationResponse for ForgotPassword", async () => {
-    const email = "traveler@example.com";
+    const request = { email: "traveler@example.com", userId: "user-id" };
     authService.forgotPassword.mockResolvedValue({ success: true });
 
-    await expect(controller.forgotPassword(email, metadata)).resolves.toEqual({
+    await expect(controller.forgotPassword(request)).resolves.toEqual({
       success: true,
     });
-    expect(authService.forgotPassword).toHaveBeenCalledWith(email, "en");
+    expect(authService.forgotPassword).toHaveBeenCalledWith(request);
   });
 
   it("returns OperationResponse for VerifyOtp", async () => {
@@ -112,9 +112,9 @@ describe("AuthController gRPC contract", () => {
     };
     authService.completeProfile.mockResolvedValue(response);
 
-    await expect(controller.completeProfile(request, metadata)).resolves.toEqual(
+    await expect(controller.completeProfile(request)).resolves.toEqual(
       response,
     );
-    expect(authService.completeProfile).toHaveBeenCalledWith(request, "en");
+    expect(authService.completeProfile).toHaveBeenCalledWith(request);
   });
 });

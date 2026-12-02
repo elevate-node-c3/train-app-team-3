@@ -1,5 +1,4 @@
 import { RpcException } from "@nestjs/microservices";
-import { I18nService } from "nestjs-i18n";
 import { User } from "../../users/domain/entities/user.model.entity";
 import { UsersService } from "../../users/users.service";
 import { CompleteProfileUseCase } from "./complete-profile.use-case";
@@ -11,34 +10,8 @@ describe("CompleteProfileUseCase", () => {
     isPhoneUsed: jest.fn(),
     save: jest.fn(),
   };
-  const translations: Record<string, Record<string, string>> = {
-    en: {
-      invalidProfileData: "Invalid profile data",
-      userNotFound: "User not found",
-      userMustBeVerifiedToCompleteProfile:
-        "User must be verified to complete profile",
-      profileAlreadyComplete: "User profile is already complete",
-      nationalIdAlreadyInUse: "National ID is already in use",
-      phoneAlreadyInUse: "Phone number is already in use",
-    },
-    ar: {
-      invalidProfileData: "بيانات الملف الشخصي غير صالحة",
-      userNotFound: "المستخدم غير موجود",
-      userMustBeVerifiedToCompleteProfile:
-        "يجب التحقق من المستخدم لإكمال الملف الشخصي",
-      profileAlreadyComplete: "الملف الشخصي مكتمل بالفعل",
-      nationalIdAlreadyInUse: "رقم الهوية الوطنية مستخدم بالفعل",
-      phoneAlreadyInUse: "رقم الهاتف مستخدم بالفعل",
-    },
-  };
-  const i18n = {
-    translate: jest.fn((key: string, options: { lang: "en" | "ar" }) =>
-      translations[options.lang][key.split(".")[1]],
-    ),
-  };
   const useCase = new CompleteProfileUseCase(
     usersService as unknown as UsersService,
-    i18n as unknown as I18nService,
   );
   const request = {
     email: "traveler@example.com",
@@ -69,7 +42,7 @@ describe("CompleteProfileUseCase", () => {
   });
 
   it("persists the profile and returns exactly the ProfileResponse fields", async () => {
-    await expect(useCase.execute(request, "en")).resolves.toEqual({
+    await expect(useCase.execute(request)).resolves.toEqual({
       userId: user.id,
       fullName: request.fullName,
       egyptianMobileNumber: request.phone,
@@ -99,7 +72,7 @@ describe("CompleteProfileUseCase", () => {
   });
 
   it("normalizes valid local Egyptian mobile numbers before saving", async () => {
-    await useCase.execute({ ...request, phone: "01012345678" }, "en");
+    await useCase.execute({ ...request, phone: "01012345678" });
 
     expect(user.phone).toBe("+201012345678");
     expect(usersService.isPhoneUsed).toHaveBeenCalledWith(
@@ -111,16 +84,14 @@ describe("CompleteProfileUseCase", () => {
   it("returns NOT_FOUND when the user does not exist", async () => {
     usersService.findByEmail.mockResolvedValue(null);
 
-    await expect(useCase.execute(request, "en")).rejects.toBeInstanceOf(
-      RpcException,
-    );
+    await expect(useCase.execute(request)).rejects.toBeInstanceOf(RpcException);
     expect(usersService.save).not.toHaveBeenCalled();
   });
 
   it("rejects a user whose profile is already complete", async () => {
     user.isProfileCompleted = true;
 
-    await expect(useCase.execute(request, "en")).rejects.toMatchObject({
+    await expect(useCase.execute(request)).rejects.toMatchObject({
       error: {
         code: 9,
         message: "User profile is already complete",
@@ -143,7 +114,7 @@ describe("CompleteProfileUseCase", () => {
     );
     usersService.findByEmail.mockResolvedValue(unverifiedUser);
 
-    await expect(useCase.execute(request, "en")).rejects.toMatchObject({
+    await expect(useCase.execute(request)).rejects.toMatchObject({
       error: {
         code: 7,
         message: "User must be verified to complete profile",
@@ -157,7 +128,7 @@ describe("CompleteProfileUseCase", () => {
 
   it("rejects invalid profile data before checking uniqueness or saving", async () => {
     await expect(
-      useCase.execute({ ...request, phone: "12345" }, "en"),
+      useCase.execute({ ...request, phone: "12345" }),
     ).rejects.toMatchObject({
       error: {
         code: 3,
@@ -174,7 +145,7 @@ describe("CompleteProfileUseCase", () => {
   it("rejects a national ID that is already used", async () => {
     usersService.isNationalIdUsed.mockResolvedValue(true);
 
-    await expect(useCase.execute(request, "en")).rejects.toMatchObject({
+    await expect(useCase.execute(request)).rejects.toMatchObject({
       error: {
         code: 6,
         message: "National ID is already in use",
@@ -188,7 +159,7 @@ describe("CompleteProfileUseCase", () => {
   it("rejects a phone number that is already used", async () => {
     usersService.isPhoneUsed.mockResolvedValue(true);
 
-    await expect(useCase.execute(request, "en")).rejects.toMatchObject({
+    await expect(useCase.execute(request)).rejects.toMatchObject({
       error: {
         code: 6,
         message: "Phone number is already in use",
@@ -197,15 +168,5 @@ describe("CompleteProfileUseCase", () => {
 
     expect(usersService.save).not.toHaveBeenCalled();
     expect(user.fullName).toBeNull();
-  });
-
-  it("translates validation failures using the request language", async () => {
-    await expect(
-      useCase.execute({ ...request, phone: "12345" }, "ar"),
-    ).rejects.toMatchObject({
-      error: {
-        message: "بيانات الملف الشخصي غير صالحة",
-      },
-    });
   });
 });

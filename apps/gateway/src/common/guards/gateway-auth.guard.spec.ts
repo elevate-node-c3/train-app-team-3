@@ -5,6 +5,8 @@ import { ClientGrpc } from "@nestjs/microservices";
 import { I18nService } from "nestjs-i18n";
 import { of } from "rxjs";
 import { GatewayAuthGuard } from "./gateway-auth.guard";
+import { CorrelationContext } from "../observability/correlation-context";
+import { GatewayLogger } from "../observability/gateway-logger.service";
 
 describe("GatewayAuthGuard", () => {
   const jwtService = {
@@ -22,11 +24,13 @@ describe("GatewayAuthGuard", () => {
   const i18n = {
     translate: jest.fn((key: string) => key),
   };
+  const logger = new GatewayLogger(new CorrelationContext());
   const guard = new GatewayAuthGuard(
     jwtService as unknown as JwtService,
     configService as unknown as ConfigService,
     identityClient as unknown as ClientGrpc,
     i18n as unknown as I18nService,
+    logger,
   );
 
   const contextFor = (authorization?: string) => {

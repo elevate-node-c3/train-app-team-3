@@ -1,16 +1,24 @@
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { FareRepository } from './fare.repository';
-import { CreateFareDto } from './dto/create-fare.dto';
-import { UpdateFareDto } from './dto/update-fare.dto';
+import { CreateFareDto } from './application/dtos/create-fare.dto';
+import { UpdateFareDto } from './application/dtos/update-fare.dto';
+import { Fare } from './domain/entities/fare.entity';
+import {
+  FARE_REPOSITORY,
+  FareRepository,
+} from './domain/repositories/fare.repository';
 
 @Injectable()
 export class FareService {
-  constructor(private readonly fareRepository: FareRepository) {}
+  constructor(
+    @Inject(FARE_REPOSITORY)
+    private readonly fareRepository: FareRepository,
+  ) {}
 
   /** Adds a fare version taking effect now. Earlier versions stay, so history is answerable. */
   async create(dto: CreateFareDto) {
@@ -20,7 +28,7 @@ export class FareService {
 
     const current = await this.fareRepository.findCurrent(
       dto.trainId,
-      dto.trainClassId,
+      dto.coachClassId,
       dto.originStationId,
       dto.destinationStationId,
     );
@@ -29,15 +37,19 @@ export class FareService {
       throw new ConflictException('This fare is already the current one');
     }
 
+    const now = new Date();
     return this.fareRepository.save(
-      this.fareRepository.create({
-        priceInPiasters: dto.priceInPiasters,
-        effectiveFrom: new Date(),
-        train: { id: dto.trainId },
-        trainClass: { id: dto.trainClassId },
-        originStation: { id: dto.originStationId },
-        destinationStation: { id: dto.destinationStationId },
-      }),
+      new Fare(
+        null,
+        dto.priceInPiasters,
+        now,
+        { id: dto.trainId },
+        { id: dto.coachClassId },
+        { id: dto.originStationId },
+        { id: dto.destinationStationId },
+        now,
+        now,
+      ),
     );
   }
 
@@ -57,7 +69,7 @@ export class FareService {
 
     return this.create({
       trainId: fare.train.id,
-      trainClassId: fare.trainClass.id,
+      coachClassId: fare.coachClass.id,
       originStationId: fare.originStation.id,
       destinationStationId: fare.destinationStation.id,
       priceInPiasters: dto.priceInPiasters,
@@ -67,14 +79,14 @@ export class FareService {
   /** The price at a given instant (Sprint 3's quote reads the current one). */
   async priceAt(
     trainId: string,
-    trainClassId: string,
+    coachClassId: string,
     originStationId: string,
     destinationStationId: string,
     at: Date = new Date(),
   ) {
     const fare = await this.fareRepository.findCurrent(
       trainId,
-      trainClassId,
+      coachClassId,
       originStationId,
       destinationStationId,
       at,

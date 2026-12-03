@@ -2702,10 +2702,17 @@ every log line includes it. Then "show me everything about this click" is one se
 | Hop                         | Carrier                                                                      |
 | --------------------------- | ---------------------------------------------------------------------------- |
 | App → gateway               | Generated at the gateway; returned in the `x-correlation-id` response header |
-| Gateway → service (gRPC)    | `x-correlation-id` metadata, set by a client interceptor                     |
-| Service → outbox → RabbitMQ | `correlationId` in the envelope, plus an `x-correlation-id` message header   |
-| Consumer                    | Restored from the envelope; `causationId` becomes the consumed `eventId`     |
-| Every log line              | Added by the logger's `mixin`                                                |
+| Gateway → service (gRPC)    | `x-correlation-id` metadata, set by the gateway client wrapper               |
+| Service → outbox → RabbitMQ | `correlationId` in the event envelope                                        |
+| Consumer                    | `correlationId` logged from the event envelope                               |
+| Gateway and gRPC services   | Request start/completion logs include the correlation ID                     |
+
+In this repository, the gateway creates a fresh ID in `CorrelationIdMiddleware` (ignoring any
+client-supplied value), returns it in the response header, and keeps it in `AsyncLocalStorage`.
+`withCorrelationMetadata()` adds the same ID to outgoing catalog and identity gRPC calls.
+`CorrelationRpcInterceptor` binds the received ID to service-local `AsyncLocalStorage` and logs
+RPC start/completion. Identity and catalog event producers copy that ID into their event envelopes;
+the notification consumer logs the received ID.
 
 Inside a process, keep it in `AsyncLocalStorage`, so you never thread it through function arguments:
 

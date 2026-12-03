@@ -22,6 +22,7 @@ import { CurrentUser } from "../../common/decorators/current-user.decorator";
 import { GatewayUser } from "../../common/guards/gateway-auth.guard";
 import { Throttle } from "@nestjs/throttler";
 import { IdentityGrpcService } from "../../clients/identity/identity-grpc.interface";
+import { withCorrelationMetadata } from "../../common/observability/correlation-metadata";
 
 @Controller("auth")
 export class AuthController implements OnModuleInit {
@@ -31,29 +32,12 @@ export class AuthController implements OnModuleInit {
     @Inject("IDENTITY_PACKAGE") private readonly client: ClientGrpc,
     private readonly i18n: I18nService,
   ) {}
-interface VerifyBody {
-    email: string;
-    code: string;
-    purpose: string;
-}
-
-interface IdentityGrpcService {
-    register(data: SignUpDto): Observable<{
-        id: string;
-        email: string;
-        accessToken: string;
-    }>;
-
-    verify(data: VerifyBody): Observable<{ verified: boolean }>;
-}
-
-@Controller('auth')
-export class AuthController implements OnModuleInit {
-    private identityService:IdentityGrpcService;
 
   onModuleInit() {
     this.identityService =
-      this.client.getService<IdentityGrpcService>("IdentityService");
+      withCorrelationMetadata(
+        this.client.getService<IdentityGrpcService>("IdentityService"),
+      );
   }
 
   @Post("register")
@@ -171,10 +155,4 @@ export class AuthController implements OnModuleInit {
     metadata.set("accept-language", language);
     return metadata;
   }
-}
-
-    @Post('verify')
-    async verify(@Body() body: VerifyBody) {
-        return await lastValueFrom(this.identityService.verify(body));
-    }
 }

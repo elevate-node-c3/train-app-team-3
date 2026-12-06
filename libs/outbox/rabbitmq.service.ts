@@ -1,6 +1,10 @@
 import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { connect, ChannelModel, ConfirmChannel } from 'amqplib';
-import { EVENTS_EXCHANGE, EVENT_QUEUES } from './event-topology';
+import {
+  DEAD_LETTER_EXCHANGE,
+  EVENTS_EXCHANGE,
+  EVENT_QUEUES,
+} from './event-topology';
 
 @Injectable()
 export class RabbitMQService implements OnModuleDestroy {
@@ -17,8 +21,17 @@ export class RabbitMQService implements OnModuleDestroy {
     this.channel = await this.connection.createConfirmChannel();
 
     await this.channel.assertExchange(EVENTS_EXCHANGE, 'topic', { durable: true });
+    await this.channel.assertExchange(DEAD_LETTER_EXCHANGE, 'direct', {
+      durable: true,
+    });
 
-    for (const { queue, routingKeys } of EVENT_QUEUES) {
+    for (const { queue, routingKeys, deadLetterQueue } of EVENT_QUEUES) {
+      await this.channel.assertQueue(deadLetterQueue, { durable: true });
+      await this.channel.bindQueue(
+        deadLetterQueue,
+        DEAD_LETTER_EXCHANGE,
+        deadLetterQueue,
+      );
       await this.channel.assertQueue(queue, { durable: true });
       for (const key of routingKeys) {
         await this.channel.bindQueue(queue, EVENTS_EXCHANGE, key);

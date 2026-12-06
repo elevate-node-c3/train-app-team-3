@@ -64,13 +64,19 @@ export class TypeOrmTripGenerationRepository implements TripGenerationRepository
     try {
       return await this.dataSource.transaction(async (manager) => {
         const tripRepo = manager.getRepository(DatedTripOrmEntity);
-        const existing = await tripRepo.count({
+        const existing = await tripRepo.findOne({
           where: {
             train: { id: timetable.train.id },
             serviceDate,
           },
+          lock: { mode: 'pessimistic_write' },
         });
-        if (existing > 0) return null;
+        if (
+          existing?.status === DatedTripStatus.CANCELLED ||
+          (existing && existing.timetableVersion >= timetable.version)
+        ) {
+          return null;
+        }
 
         const publishingInputs = await loadPublishingInputs(manager, timetable);
         const inputs: GenerationInputs = TripGenerationMapper.toInputs(
@@ -81,17 +87,38 @@ export class TypeOrmTripGenerationRepository implements TripGenerationRepository
         const command: CreateGeneratedTrip = buildCommand(inputs);
 
         const trip = await tripRepo.save(
-          tripRepo.create({
-            id: command.id,
-            serviceDate: command.serviceDate,
-            status: DatedTripStatus.PUBLISHED,
-            timetableVersion: command.timetable.version,
-            train: { id: command.timetable.train.id },
-            timetable: { id: command.timetable.id },
-          }),
+          existing
+            ? Object.assign(existing, {
+                serviceDate: command.serviceDate,
+                status: DatedTripStatus.PUBLISHED,
+                timetableVersion: command.timetable.version,
+                train: { id: command.timetable.train.id },
+                timetable: { id: command.timetable.id },
+              })
+            : tripRepo.create({
+                id: command.id,
+                serviceDate: command.serviceDate,
+                status: DatedTripStatus.PUBLISHED,
+                timetableVersion: command.timetable.version,
+                train: { id: command.timetable.train.id },
+                timetable: { id: command.timetable.id },
+              }),
         );
 
         const stopRepo = manager.getRepository(DatedTripStop);
+        const tripCoachRepo = manager.getRepository(TripCoach);
+        if (existing) {
+          await stopRepo
+            .createQueryBuilder()
+            .delete()
+            .where('"dated_trip_id" = :tripId', { tripId: trip.id })
+            .execute();
+          await tripCoachRepo
+            .createQueryBuilder()
+            .delete()
+            .where('"dated_trip_id" = :tripId', { tripId: trip.id })
+            .execute();
+        }
         await stopRepo.save(
           command.stops.map((stop) =>
             stopRepo.create({
@@ -108,7 +135,6 @@ export class TypeOrmTripGenerationRepository implements TripGenerationRepository
           ),
         );
 
-        const tripCoachRepo = manager.getRepository(TripCoach);
         await tripCoachRepo.save(
           command.coaches.map((coach, index) =>
             tripCoachRepo.create({

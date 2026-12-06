@@ -2,9 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { DataSource } from 'typeorm';
 import { DatedTripStatus } from '../../../datedTrip/domain/entities/dated-trip.entity';
 import { TripCoach } from '../../../trip-coach/infrastructure/entities/trip-coach.typeorm.entity';
-import {
-  TripAvailabilityProvider as TripAvailabilityProviderPort,
-} from '../../domain/trip-availability.provider';
+import { TripAvailabilityProvider as TripAvailabilityProviderPort } from '../../domain/trip-availability.provider';
 import { TripSearchQuery } from '../../domain/trip-search.model';
 
 @Injectable()
@@ -24,7 +22,7 @@ export class TripCoachCapacityProvider
       .createQueryBuilder('tripCoach')
       .innerJoin('tripCoach.datedTrip', 'trip')
       .innerJoin('tripCoach.coach', 'coach')
-      .innerJoin('coach.coachClass', 'seatClass')
+      .innerJoin('coach.coachClass', 'coachClass')
       .leftJoin('coach.coachLayout', 'layout')
       .leftJoin('layout.seats', 'seat')
       .select('trip.id', 'tripId')
@@ -33,7 +31,7 @@ export class TripCoachCapacityProvider
       .andWhere('trip.status = :status', {
         status: DatedTripStatus.PUBLISHED,
       })
-      .andWhere('seatClass.id = :seatClassId', {
+      .andWhere('coachClass.id = :seatClassId', {
         seatClassId: query.seatClassId,
       })
       .groupBy('trip.id')

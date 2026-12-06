@@ -121,11 +121,11 @@ describe('TripSearchService', () => {
       'no-matching-coach',
     );
     expect(result.dateStrip).toEqual([
-      '2025-10-23',
-      '2025-10-24',
       '2025-10-25',
       '2025-10-26',
       '2025-10-27',
+      '2025-10-28',
+      '2025-10-29',
     ]);
   });
 

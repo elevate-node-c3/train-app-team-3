@@ -23,6 +23,10 @@ message GetAvailabilityResponse {
 message HoldSeatsRequest {
   repeated HoldLeg legs = 1;
   repeated string passenger_ids = 2;
+  string user_id = 3;
+  // Presence is rejected; Inventory always chooses the seat and coach.
+  optional string seat = 4;
+  optional string coach = 5;
 }
 
 message HoldLeg {
@@ -30,18 +34,46 @@ message HoldLeg {
   string seat_class_id = 2;
   string origin_station_id = 3;
   string destination_station_id = 4;
+  // Presence is rejected; Inventory always chooses the seat and coach.
+  optional string seat = 5;
+  optional string coach = 6;
 }
 
 message HeldSeat {
   string passenger_id = 1;
   string coach = 2;
   string seat = 3;
+  string trip_id = 4;
+  SeatAllocationLevel allocation_level = 5;
+  int32 leg_index = 6;
 }
 
 message HoldSeatsResponse {
   string hold_id = 1;
   string expires_at = 2;
   repeated HeldSeat seats = 3;
+  repeated HeldLegAllocation legs = 4;
+}
+
+enum SeatAllocationLevel {
+  SEAT_ALLOCATION_LEVEL_UNSPECIFIED = 0;
+  SEAT_ALLOCATION_LEVEL_SIDE_BY_SIDE = 1;
+  SEAT_ALLOCATION_LEVEL_SAME_COACH = 2;
+  SEAT_ALLOCATION_LEVEL_SPLIT = 3;
+}
+
+message SplitNotice {
+  string code = 1;
+  string message_en = 2;
+  string message_ar = 3;
+}
+
+message HeldLegAllocation {
+  string trip_id = 1;
+  string origin_station_id = 2;
+  string destination_station_id = 3;
+  SeatAllocationLevel allocation_level = 4;
+  SplitNotice split_notice = 5;
 }
 
 message HoldRequest {

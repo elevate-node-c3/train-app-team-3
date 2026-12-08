@@ -18,17 +18,26 @@ message BookingLeg {
   string seat_class_id = 2;
   string origin_station_id = 3;
   string destination_station_id = 4;
+  // Presence is rejected; the server always chooses the seat and coach.
+  optional string seat = 5;
+  optional string coach = 6;
 }
 
 message StartBookingRequest {
   repeated string passenger_ids = 1;
   repeated BookingLeg legs = 2;
+  // Presence is rejected; seat selection is server-owned.
+  optional string seat = 3;
+  optional string coach = 4;
 }
 
 message BookingSeat {
   string passenger_id = 1;
   string coach = 2;
   string seat = 3;
+  string trip_id = 4;
+  int32 leg_index = 5;
+  SeatAllocationLevel allocation_level = 6;
 }
 
 message StartBookingResponse {
@@ -38,6 +47,24 @@ message StartBookingResponse {
   int64 fare_total_piastres = 4;
   int64 booking_fee_piastres = 5;
   int64 total_piastres = 6;
+  repeated BookingLegAllocation legs = 7;
+}
+
+enum SeatAllocationLevel {
+  SEAT_ALLOCATION_LEVEL_UNSPECIFIED = 0;
+  SEAT_ALLOCATION_LEVEL_SIDE_BY_SIDE = 1;
+  SEAT_ALLOCATION_LEVEL_SAME_COACH = 2;
+  SEAT_ALLOCATION_LEVEL_SPLIT = 3;
+}
+
+message BookingLegAllocation {
+  string trip_id = 1;
+  string origin_station_id = 2;
+  string destination_station_id = 3;
+  SeatAllocationLevel allocation_level = 4;
+  string split_notice_code = 5;
+  string split_notice_message_en = 6;
+  string split_notice_message_ar = 7;
 }
 
 message ConfirmBookingRequest {

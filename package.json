@@ -3,12 +3,13 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "npm run check:boundaries && nest build gateway && nest build identity  && nest build catalog",
+    "build": "npm run check:boundaries && nest build gateway && nest build identity && nest build catalog && nest build inventory",
     "check:boundaries": "node scripts/check-boundaries.js",
     "proto:generate:catalog": "buf generate libs/contracts/src/proto/catalog.proto --template libs/contracts/buf.gen.yaml",
     "start:dev:gateway": "nest start gateway --watch",
     "start:dev:identity": "nest start identity --watch",
     "start:dev:catalog": "nest start catalog --watch",
+    "start:dev:inventory": "nest start inventory --watch",
     "test": "jest",
     "test:integration": "RUN_INTEGRATION=1 jest --runInBand",
     "typeorm": "ts-node -r tsconfig-paths/register ./node_modules/typeorm/cli.js",
@@ -16,11 +17,15 @@
     "migration:run:identity": "npm run typeorm -- migration:run -d apps/identity/src/database/data-source.ts",
     "migration:revert:identity": "npm run typeorm -- migration:revert -d apps/identity/src/database/data-source.ts",
     "migration:show:identity": "npm run typeorm -- migration:show -d apps/identity/src/database/data-source.ts",
+    "migration:generate:inventory": "npm run typeorm -- migration:generate -d apps/inventory/src/database/data-source.ts",
+    "migration:run:inventory": "npm run typeorm -- migration:run -d apps/inventory/src/database/data-source.ts",
+    "migration:revert:inventory": "npm run typeorm -- migration:revert -d apps/inventory/src/database/data-source.ts",
+    "migration:show:inventory": "npm run typeorm -- migration:show -d apps/inventory/src/database/data-source.ts",
     "migration:generate:catalog": "npm run typeorm -- migration:generate -d apps/catalog/src/database/data-source.ts",
     "migration:run:catalog": "npm run typeorm -- migration:run -d apps/catalog/src/database/data-source.ts",
     "migration:revert:catalog": "npm run typeorm -- migration:revert -d apps/catalog/src/database/data-source.ts",
     "migration:show:catalog": "npm run typeorm -- migration:show -d apps/catalog/src/database/data-source.ts",
-    "migration:run:all": "npm run migration:run:catalog && npm run migration:run:identity"
+    "migration:run:all": "npm run migration:run:catalog && npm run migration:run:identity && npm run migration:run:inventory"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.12.2",
